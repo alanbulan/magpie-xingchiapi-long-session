@@ -4,6 +4,14 @@
   "description": "仅用于星辰供应商的 MagPie 长会话中间件：完整归档较早历史，减少 Responses assistant 连续段",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alanbulan/magpie-xingchiapi-long-session.git"
+  },
+  "homepage": "https://github.com/alanbulan/magpie-xingchiapi-long-session#readme",
+  "bugs": {
+    "url": "https://github.com/alanbulan/magpie-xingchiapi-long-session/issues"
+  },
   "files": [
     "xingchiapi.middleware.mjs",
     "lib/",

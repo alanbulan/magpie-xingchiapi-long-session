@@ -52,7 +52,21 @@
 - 不读取密钥，不修改供应商地址、模型配置或客户端会话日志。
 - 停用后 MagPie 不再调用此中间件，无需端点恢复，也不会遗留本地端口。
 
-宿主契约按本机 **MagPie 0.1.5070** 核对：必须支持 `onProvider`、`ctx.provider.id` 与 `magpie.middleware`。还需启用 MagPie 内置的网关中间件功能。本项目尚未公开发布，不要凭包名从公共包仓库安装；本轮也未修改本机插件列表。
+宿主契约按本机 **MagPie 0.1.5070** 核对：必须支持 `onProvider`、`ctx.provider.id` 与 `magpie.middleware`。还需启用 MagPie 内置的网关中间件功能。
+
+在 MagPie 的「插件」页面打开「安装」，使用 GitHub 仓库地址：
+
+```text
+https://github.com/alanbulan/magpie-xingchiapi-long-session
+```
+
+安装后确认「星辰长会话」已启用，类型为中间件，入口为 `onProvider`。对应的安装标识为：
+
+```text
+github:alanbulan/magpie-xingchiapi-long-session
+```
+
+无需修改星辰供应商的 Responses Base URL，无需新增本地代理端口。客户端继续使用原有 Responses 协议及 `stream` 设置。更新也通过这个 GitHub 安装来源执行；不要按同名 npm 包安装。
 
 ## 配置
 
