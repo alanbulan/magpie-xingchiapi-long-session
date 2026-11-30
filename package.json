@@ -1,6 +1,6 @@
 {
   "name": "magpie-xingchiapi-long-session",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "仅用于星辰供应商的 MagPie 长会话中间件：完整归档较早历史，减少 Responses assistant 连续段",
   "type": "module",
   "license": "MIT",
@@ -25,6 +25,7 @@
     "test:engine": "cd test/engine && GOTOOLCHAIN=local go test -count=1 -v ./...",
     "inspect": "node scripts/inspect.mjs",
     "probe": "node scripts/probe.mjs",
+    "probe:subagents": "node scripts/probe-subagents.mjs",
     "pack:check": "node scripts/check-package.mjs"
   },
   "engines": { "node": ">=24" },

@@ -1,0 +1,247 @@
+{
+  "日期": "2026-11-30",
+  "版本": "0.1.2",
+  "作用域": "仅 xingchiapi Responses，与 CASA 插件独立",
+  "修复": [
+    "父级未闭合调用只保护关联原生记录，不阻塞其余历史归档",
+    "网页搜索及工具发现状态完整原生保留",
+    "独立分支不共享计数与正文"
+  ],
+  "本地测试": {
+    "Node": "66/66",
+    "Bun": "66/66",
+    "moejs": "4/4",
+    "初始六项回归修复前失败": 5,
+    "初始六项回归修复前通过": 1
+  },
+  "真实子代理只读回放": {
+    "证据": "客户端日志重建，并非最终HTTP原文；业务正文未发到线上、不公开线程ID",
+    "分支": [
+      {
+        "分支": 1,
+        "原生段数": 101,
+        "未闭合数": 1,
+        "改写": true,
+        "结果段数": 10,
+        "原记录解包相等": true,
+        "保护调用": 3
+      },
+      {
+        "分支": 2,
+        "原生段数": 99,
+        "未闭合数": 1,
+        "改写": true,
+        "结果段数": 6,
+        "原记录解包相等": true,
+        "保护调用": 1
+      },
+      {
+        "分支": 3,
+        "原生段数": 92,
+        "未闭合数": 1,
+        "改写": false,
+        "结果段数": 92,
+        "原记录解包相等": "未改写",
+        "保护调用": 0
+      },
+      {
+        "分支": 4,
+        "原生段数": 84,
+        "未闭合数": 1,
+        "改写": false,
+        "结果段数": 84,
+        "原记录解包相等": "未改写",
+        "保护调用": 0
+      }
+    ]
+  },
+  "候选源码验收": {
+    "方法": "在脚本内预先转换，再经过已有本机MagPie；不是安装后验收",
+    "stream": true,
+    "系统工具执行次数": 0,
+    "请求数": 7,
+    "通过": true,
+    "rows": [
+      {
+        "验收项": "子代理A完整100段含父级未闭合调用",
+        "http": 200,
+        "code": null,
+        "completedEvents": 1,
+        "deltas": 8,
+        "usage": {
+          "input_tokens": 29972,
+          "input_tokens_details": {
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 29969
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 12,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 29984
+        },
+        "returnedReasoningItems": 0,
+        "contentCorrect": true,
+        "pass": true,
+        "elapsedMs": 6677
+      },
+      {
+        "验收项": "子代理B完整189段含父级未闭合调用",
+        "http": 200,
+        "code": null,
+        "completedEvents": 1,
+        "deltas": 9,
+        "usage": {
+          "input_tokens": 40360,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 12,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 40372
+        },
+        "returnedReasoningItems": 0,
+        "contentCorrect": true,
+        "pass": true,
+        "elapsedMs": 14370
+      },
+      {
+        "验收项": "切回子代理A继续，不能串入B的状态",
+        "http": 200,
+        "code": null,
+        "completedEvents": 1,
+        "deltas": 8,
+        "usage": {
+          "input_tokens": 29995,
+          "input_tokens_details": {
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 29992
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 12,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 30007
+        },
+        "returnedReasoningItems": 0,
+        "contentCorrect": true,
+        "pass": true,
+        "elapsedMs": 5666
+      },
+      {
+        "验收项": "子代理A独立工具调用",
+        "http": 200,
+        "code": null,
+        "completedEvents": 1,
+        "deltas": 20,
+        "usage": {
+          "input_tokens": 30112,
+          "input_tokens_details": {
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 29996
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 39,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 30151
+        },
+        "returnedReasoningItems": 0,
+        "contentCorrect": true,
+        "pass": true,
+        "elapsedMs": 4016
+      },
+      {
+        "验收项": "子代理B独立工具调用",
+        "http": 200,
+        "code": null,
+        "completedEvents": 1,
+        "deltas": 13,
+        "usage": {
+          "input_tokens": 40733,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 24,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 40757
+        },
+        "returnedReasoningItems": 0,
+        "contentCorrect": true,
+        "pass": true,
+        "elapsedMs": 10760
+      },
+      {
+        "验收项": "子代理A完整输出与工具结果回传",
+        "http": 200,
+        "code": null,
+        "completedEvents": 1,
+        "deltas": 8,
+        "usage": {
+          "input_tokens": 30100,
+          "input_tokens_details": {
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 11773
+            },
+            "cached_tokens": 18324
+          },
+          "output_tokens": 12,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 30112
+        },
+        "returnedReasoningItems": 0,
+        "contentCorrect": true,
+        "pass": true,
+        "elapsedMs": 3994
+      },
+      {
+        "验收项": "子代理B完整输出与工具结果回传",
+        "http": 200,
+        "code": null,
+        "completedEvents": 1,
+        "deltas": 9,
+        "usage": {
+          "input_tokens": 40484,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 12,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 40496
+        },
+        "returnedReasoningItems": 0,
+        "contentCorrect": true,
+        "pass": true,
+        "elapsedMs": 6729
+      }
+    ]
+  },
+  "GitHub更新后验收": {
+    "状态": "待更新后发送原始完整input验证",
+    "请求数": 0
+  },
+  "边界": [
+    "本次线上响应无reasoning项，不宣称加密状态线上验收",
+    "搜索原生保留经过本地与moejs测试，本轮未重新执行线上搜索",
+    "未重新启动或验证用户原Goal；不保证任意任务无限运行",
+    "未知格式、超预算或原生状态过多仍可能旁路并触发原站限制"
+  ]
+}

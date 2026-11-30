@@ -247,3 +247,44 @@ func TestMoejsAgentMessagesLargeHistory(t *testing.T) {
 		t.Fatal("未知项必须保持原请求")
 	}
 }
+
+func TestMoejsIndependentForksWithNativeState(t *testing.T) {
+	rt, hook := load(t)
+	for branch := 0; branch < 4; branch++ {
+		var base map[string]any
+		if err := json.Unmarshal(history(100+branch*30, strings.Repeat("合成", 500)), &base); err != nil {
+			t.Fatal(err)
+		}
+		marker := fmt.Sprint("CHILD_", branch)
+		inherited := []any{
+			map[string]any{"type": "reasoning", "summary": []any{}, "encrypted_content": "opaque_parent"},
+			map[string]any{"type": "function_call", "name": "spawn_agent", "call_id": "parent_pending", "arguments": "{}"},
+			map[string]any{"role": "developer", "content": marker},
+			map[string]any{"type": "web_search_call", "status": "completed", "action": map[string]any{"type": "search", "query": "合成搜索"}},
+			map[string]any{"type": "tool_search_call", "call_id": "discovery", "status": "completed", "execution": "client", "arguments": map[string]any{"query": "合成工具"}},
+			map[string]any{"type": "tool_search_output", "call_id": "discovery", "status": "completed", "execution": "client", "tools": []any{map[string]any{"type": "namespace", "name": "synthetic", "tools": []any{}}}},
+		}
+		base["input"] = append(inherited, base["input"].([]any)...)
+		body, _ := json.Marshal(base)
+		out, elapsed := invoke(t, rt, hook, body, "xingchiapi")
+		t.Logf("独立子代理 %d，输入 %d 字节：%v", branch, len(body), elapsed)
+		var result struct {
+			Input []map[string]any `json:"input"`
+		}
+		if err := json.Unmarshal(out, &result); err != nil {
+			t.Fatal(err)
+		}
+		pending, searchOutput := 0, 0
+		for _, item := range result.Input {
+			if item["call_id"] == "parent_pending" {
+				pending++
+			}
+			if item["type"] == "tool_search_output" {
+				searchOutput++
+			}
+		}
+		if pending != 1 || searchOutput != 1 || !strings.Contains(string(out), marker) {
+			t.Fatal("父级调用、搜索定义或子代理标识丢失")
+		}
+	}
+}

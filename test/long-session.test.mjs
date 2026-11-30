@@ -144,7 +144,7 @@ test('尚未返回结果的调用必须留在原生尾部', () => {
   assert.deepEqual(unpack(result.body.input), body.input);
 });
 
-test('调用跨越候选切口时退到安全边界，绝不拆对', () => {
+test('调用跨越固定批次边界时保留原生，绝不拆对', () => {
   const body = toolHistory(100);
   body.input.splice(182, 0, { type: 'function_call', call_id: 'cross', name: 'echo', arguments: '{}' });
   body.input.push({ type: 'function_call_output', call_id: 'cross', output: 'done' });
@@ -155,12 +155,15 @@ test('调用跨越候选切口时退到安全边界，绝不拆对', () => {
   assert.deepEqual(unpack(result.body.input), body.input);
 });
 
-test('未闭合调用从头跨过全部历史，没有安全切口时不猜', () => {
+test('跨全历史的未闭合调用保留原生，其余已完成历史仍能归档', () => {
   const body = toolHistory(100);
   body.input.unshift({ type: 'function_call', call_id: 'never_done', name: 'echo', arguments: '{}' });
   const result = prepareRequest(body);
-  assert.equal(result.body, undefined);
-  assert.equal(result.report.reason, 'no_safe_boundary');
+  assert.equal(result.report.applied, true);
+  assert.ok(result.report.afterRuns < 95);
+  assert.equal(result.body.input[0], body.input[0]);
+  assert.equal(analyzeInput(result.body.input).pending, 1);
+  assert.deepEqual(unpack(result.body.input), body.input);
 });
 
 test('custom_tool_call 的原始 input/output 字符串也可完整还原', () => {
@@ -197,7 +200,7 @@ test('没有 response/event 钩子，不改变流式、用量、推理强度及�
 for (const [name, item, reason] of [
   ['未知多模态块', { role: 'user', content: [{ type: 'future_video', video_url: 'https://example.invalid/video' }] }, 'non_text_content'],
   ['非法推理字段', { type: 'reasoning', encrypted_content: {} }, 'unsupported_reasoning'],
-  ['内置工具', { type: 'web_search_call', id: 'x' }, 'unsupported_item'],
+  ['不完整内置工具', { type: 'web_search_call', id: 'x' }, 'invalid_hosted_tool'],
   ['引用', { type: 'item_reference', id: 'x' }, 'unsupported_item'],
   ['非法块', { role: 'user', content: ['错误的裸字符串'] }, 'non_text_content'],
   ['缺少调用 ID', { type: 'function_call', name: 'echo', arguments: '{}' }, 'missing_call_id'],

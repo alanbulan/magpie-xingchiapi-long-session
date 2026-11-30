@@ -37,3 +37,27 @@ export function agentHistory(rounds) {
   ] : [item]);
   return body;
 }
+
+// 子代理独立 input：继承父级尚未回传结果的调用，然后在自己的分支继续。
+// 不创建真实代理，不执行这些历史工具；opaque 仅用于离线不变性验证。
+export function subagentHistory(rounds, path = '/root/synthetic_child', marker = 'XINGCHI_CHILD_MARKER') {
+  const body = agentHistory(rounds);
+  body.input = [
+    { role: 'system', content: '只执行合成子代理验收。' },
+    { type: 'reasoning', summary: [], encrypted_content: 'opaque_parent_only' },
+    { type: 'function_call', id: 'fc_parent_spawn', call_id: 'call_parent_spawn', name: 'spawn_agent', arguments: '{"task":"合成任务"}' },
+    { role: 'developer', content: '当前代理路径：' + path + '。这是继承父级上下文后的独立分支。' },
+    { type: 'agent_message', id: 'amsg_parent_assignment', author: '/root', recipient: path, content: [{ type: 'input_text', text: '本分支验证码：' + marker }] },
+    ...body.input.map(item => item.type === 'agent_message' ? { ...item, author: '/root', recipient: path } : item)
+  ];
+  body.metadata = { synthetic_agent: path };
+  return body;
+}
+
+export function searchRecords() {
+  return [
+    { type: 'web_search_call', id: 'ws_synthetic', status: 'completed', action: { type: 'search', query: '合成查询', queries: ['合成查询'] } },
+    { type: 'tool_search_call', id: 'tsc_synthetic', call_id: 'call_search', status: 'completed', execution: 'client', arguments: { query: '查找合成回声工具' } },
+    { type: 'tool_search_output', id: 'tso_synthetic', call_id: 'call_search', status: 'completed', execution: 'client', tools: [{ type: 'namespace', name: 'synthetic', tools: [{ type: 'function', name: 'echo', parameters: { type: 'object' } }] }] }
+  ];
+}
