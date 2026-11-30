@@ -1,4 +1,4 @@
-import { prepareRequest, PROVIDER_ID } from './lib/long-session.mjs';
+import { prepareRequest, PROVIDER_ID, DEFAULTS } from './lib/long-session.mjs';
 
 // 必须按实际尝试的供应商匹配，而非按客户端请求的模型别名猜测。
 export function onProvider(body, ctx) {
@@ -8,6 +8,11 @@ export function onProvider(body, ctx) {
   if (ctx.options?.diagnostics === true) {
     // 不输出请求、正文、参数、会话 ID 或密钥。
     console.log('星辰长会话 ' + JSON.stringify(result.report));
+  } else if (!result.report.applied && result.report.reason !== 'dry_run' &&
+      result.report.beforeRuns >= (ctx.options?.activateAtRuns ?? DEFAULTS.activateAtRuns) &&
+      typeof console !== 'undefined' && typeof console.warn === 'function') {
+    // 高轮数未处理不能再静默旁路；只输出固定原因及结构计数。
+    console.warn('星辰长会话：达到归档阈值但未处理，仍可能触发上游限制 ' + JSON.stringify(result.report));
   }
   return result.body;
 }

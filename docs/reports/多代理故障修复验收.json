@@ -1,0 +1,184 @@
+{
+  "日期": "2026-11-30",
+  "版本": "0.1.1",
+  "故障": "0.1.0 不识别 agent_message，整请求旁路，真实多代理任务仍触发100段限制",
+  "线上对照": [
+    {
+      "case": "旧版实际安装含agent_message原始1段",
+      "rounds": 1,
+      "http": 200,
+      "contentType": "text/event-stream",
+      "completed": true,
+      "code": null,
+      "text": "XINGCHI_HISTORY_MARKER_3071",
+      "elapsedMs": 2867
+    },
+    {
+      "case": "旧版实际安装含agent_message原始100段",
+      "rounds": 100,
+      "http": 400,
+      "contentType": "application/json; charset=utf-8",
+      "code": "session_turn_limit_exceeded",
+      "elapsedMs": 1547
+    }
+  ],
+  "本地回放": {
+    "日期": "2026-11-30",
+    "证据": "客户端只读 rollout 重建，不是捕获的最终 HTTP 原文；不发送业务内容",
+    "applied": true,
+    "reason": "archived",
+    "beforeRuns": 101,
+    "afterRuns": 7,
+    "archivedItems": 268,
+    "archives": 1,
+    "archiveBatches": 1,
+    "nextCompactAtRuns": 95,
+    "nativeSuffixStart": 274,
+    "nativeSuffixItems": 22,
+    "pendingToolCalls": 0,
+    "inputBytes": 1143732,
+    "outputBytes": 1175690,
+    "restoredExactly": true,
+    "nativeTailUnchanged": true,
+    "elapsedMs": 9.74
+  },
+  "本地测试": {
+    "Node": "55/55",
+    "Bun": "55/55",
+    "moejs": "3/3",
+    "新增回归修复前失败": 4,
+    "约1MB合成样本引擎耗时毫秒": 8.126
+  },
+  "候选源码验收": {
+    "日期": "2026-11-30",
+    "版本": "0.1.1",
+    "阶段": "候选修复",
+    "方法": "候选源码在脚本内归档，再经本机既有 MagPie 发请求；不代表安装后验收",
+    "系统工具执行次数": 0,
+    "rows": [
+      {
+        "case": "候选修复原始100段多代理回忆",
+        "stream": true,
+        "inputItems": 302,
+        "clientSideArchive": true,
+        "diagnostic": {
+          "applied": true,
+          "reason": "archived",
+          "beforeRuns": 100,
+          "afterRuns": 6,
+          "archivedItems": 283,
+          "archives": 1,
+          "archiveBatches": 1,
+          "nextCompactAtRuns": 95,
+          "nativeSuffixStart": 284,
+          "nativeSuffixItems": 18,
+          "pendingToolCalls": 0
+        },
+        "http": 200,
+        "contentType": "text/event-stream; charset=utf-8",
+        "completedEvents": 1,
+        "textDeltas": 9,
+        "argumentDeltas": 0,
+        "errorCode": null,
+        "pass": true,
+        "text": "XINGCHI_HISTORY_MARKER_3071",
+        "usage": {
+          "input_tokens": 28729,
+          "input_tokens_details": {
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 28726
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 13,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 28742
+        },
+        "elapsedMs": 5984,
+        "contentCorrect": true
+      },
+      {
+        "case": "候选修复原始189段多代理回忆",
+        "stream": true,
+        "inputItems": 569,
+        "clientSideArchive": true,
+        "diagnostic": {
+          "applied": true,
+          "reason": "archived",
+          "beforeRuns": 189,
+          "afterRuns": 1,
+          "archivedItems": 565,
+          "archives": 2,
+          "archiveBatches": 2,
+          "nextCompactAtRuns": 95,
+          "nativeSuffixStart": 566,
+          "nativeSuffixItems": 3,
+          "pendingToolCalls": 0
+        },
+        "http": 200,
+        "contentType": "text/event-stream; charset=utf-8",
+        "completedEvents": 1,
+        "textDeltas": 9,
+        "argumentDeltas": 0,
+        "errorCode": null,
+        "pass": true,
+        "text": "XINGCHI_HISTORY_MARKER_3071",
+        "usage": {
+          "input_tokens": 38670,
+          "input_tokens_details": {
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 20365
+            },
+            "cached_tokens": 18302
+          },
+          "output_tokens": 13,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 38683
+        },
+        "elapsedMs": 5062,
+        "contentCorrect": true
+      },
+      {
+        "case": "候选修复原始100段多代理工具调用",
+        "stream": true,
+        "inputItems": 402,
+        "clientSideArchive": true,
+        "diagnostic": {
+          "applied": true,
+          "reason": "archived",
+          "beforeRuns": 100,
+          "afterRuns": 6,
+          "archivedItems": 377,
+          "archives": 1,
+          "archiveBatches": 1,
+          "nextCompactAtRuns": 95,
+          "nativeSuffixStart": 377,
+          "nativeSuffixItems": 25,
+          "pendingToolCalls": 0
+        },
+        "http": 200,
+        "contentType": "text/event-stream; charset=utf-8",
+        "pass": false,
+        "error": "TimeoutError",
+        "elapsedMs": 90002,
+        "contentCorrect": false
+      }
+    ],
+    "passed": false
+  },
+  "GitHub更新后验收": {
+    "状态": "待发布并通过GitHub更新后验证"
+  },
+  "边界": [
+    "旧版线上复现和候选验证均为合成请求",
+    "真实会话只读日志重建回放，没有把业务正文用于新的线上测试",
+    "不触发客户端compact，不保证任意Goal无限执行",
+    "首次开发阶段非流式超时及无效JSON仍未定位"
+  ]
+}

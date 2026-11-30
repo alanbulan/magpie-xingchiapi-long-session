@@ -9,6 +9,6 @@
     "maxInputItems": { "type": "integer", "minimum": 100, "maximum": 100000, "default": 20000 },
     "maxInputCharacters": { "type": "integer", "minimum": 10000, "maximum": 4000000, "default": 2000000, "description": "原始或编码后的 input JSON 最大 UTF-16 长度，不是 token 数；超限保持原请求" },
     "dryRun": { "type": "boolean", "default": false, "description": "只诊断，绝不改请求" },
-    "diagnostics": { "type": "boolean", "default": false, "description": "输出不含正文和标识符的计数诊断" }
+    "diagnostics": { "type": "boolean", "default": false, "description": "输出不含正文和标识符的逐请求计数诊断；关闭时，高轮数校验失败仍会警告" }
   }
 }

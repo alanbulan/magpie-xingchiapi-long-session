@@ -4,9 +4,11 @@
 
 **本插件做的是出站历史的结构归档，不是触发 Codex 内置 `/compact`，也不调用模型生成摘要。** 客户端仍保存原始完整历史，插件为每次出站请求重新计算有效窗口。它不能控制客户端自己的上下文压缩、Goal 预算或执行轮数上限。
 
+**0.1.1 修复 Codex 多代理历史漏处理。** 0.1.0 遇到 `agent_message` 会把整份请求原样旁路，导致启用插件的多代理任务仍触发 100 段限制。新版明确支持文本子代理来信，将其作为输入边界计数，完整保留字段与顺序；当前来信和工具链继续作为原生后缀发送。故障与验证过程见 [多代理历史漏处理修复](docs/多代理历史漏处理修复.md)。
+
 ## 计数与重新累计
 
-按用户提供的实测规则：连续 assistant message、reasoning、function_call、custom_tool_call 算一段；user、system、developer 和工具结果打断连续段。这里数的是输入结构，**不是 HTTP 请求数、消息条数或 token 数**。
+按用户提供的实测规则：连续 assistant message、reasoning、function_call、custom_tool_call 算一段；user、system、developer、子代理来信 `agent_message` 和工具结果打断连续段。这里数的是输入结构，**不是 HTTP 请求数、消息条数或 token 数**。
 
 默认固定批次为 94 段，达到第 95 段时归档前 94 段，至少保留当前 1 段及相关原生工具链。归档部分以 user 资料块发送，不再贡献原生 assistant 段；新的有效窗口重新累计。普通文本或完整工具轮次示例：
 
@@ -27,7 +29,7 @@
 ## 做了什么
 
 - 仅导出 `onProvider`，使用实际尝试的供应商 ID 匹配；路由池回退到其他供应商时不修改其请求。
-- 已完成的较早文本、函数调用、工具结果、reasoning 记录按原顺序编码成可还原的 JSON 资料；正文不摘要、不截断。
+- 已完成的较早文本、子代理来信、函数调用、工具结果、reasoning 记录按原顺序编码成可还原的 JSON 资料；正文不摘要、不截断。
 - 参数本来是字符串时保留原字符串，包括空格和键顺序；不会解析并重写 `arguments`。
 - 归档中的对象键确定性排序；固定批次不会每轮滑动重写，诊断轮数、时间等不会插入请求头部。
 - system/developer 保持原生角色和相对顺序；用户的 `input_image` / `input_file` 消息及已有 `compaction` 状态保持原生。
@@ -85,7 +87,7 @@ MagPie 插件的 options 示例：
 
 `activateAtRuns` 必须小于 100，`keepRecentRuns` 必须小于它。批次大小是二者之差。大输入预算按序列化后 input 的 UTF-16 长度计算，不是上下文 token 限制；预算只保护宿主 250ms 同步钩子，超限不截断正文。
 
-`dryRun` 只计算归档计划，绝不改请求。`diagnostics` 只输出原因和计数，不输出正文、工具参数、ID 或密钥。完整 schema 在 `config.schema.json`，运行时还会校验字段和跨字段关系。
+`dryRun` 只计算归档计划，绝不改请求。`diagnostics` 只输出原因和计数，不输出正文、工具参数、ID 或密钥。默认关闭逐请求日志；当已知输出段达到阈值，却因未知项、格式错误或字符预算等原因未处理时，仍会输出警告。校验失败后的 `beforeRuns` 仅为诊断观察值（`countIsDiagnostic:true`），不用于放宽改写校验。完整 schema 在 `config.schema.json`，运行时还会校验字段和跨字段关系。
 
 ## 开发验证
 

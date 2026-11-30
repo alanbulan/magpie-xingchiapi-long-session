@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { prepareRequest, analyzeInput, readOptions } from '../lib/long-session.mjs';
 import { archiveItems, decodeArchive, canonicalJSON } from '../lib/archive.mjs';
 import { onProvider } from '../xingchiapi.middleware.mjs';
-import { textHistory, toolHistory } from './fixtures.mjs';
+import { textHistory, toolHistory, agentHistory } from './fixtures.mjs';
 
 const context = (id = 'xingchiapi', protocol = 'responses', options) => ({ provider: { id, model: 'gpt-6.1-sol' }, protocol, options, state: {} });
 const unpack = input => input.flatMap(item => decodeArchive(item) || [item]);
@@ -73,6 +73,52 @@ test('100 轮工具完整归档配对，原生后缀没有孤立结果', () => {
   assert.equal(analyzeInput(result.body.input).ok, true);
   assert.equal(result.body.input[1].type, 'function_call');
   assert.equal(result.body.input[1].arguments, body.input[result.report.nativeSuffixStart].arguments);
+});
+
+test('Codex 多代理 agent_message 不应使达到阈值的完整历史静默旁路', () => {
+  const body = agentHistory(100);
+  const before = structuredClone(body);
+  const result = prepareRequest(body);
+  assert.equal(result.report.applied, true);
+  assert.equal(result.report.beforeRuns, 100);
+  assert.equal(result.report.afterRuns, 6);
+  assert.deepEqual(unpack(result.body.input), before.input);
+  assert.deepEqual(body, before);
+  const latest = body.input.findLast(x => x.type === 'agent_message');
+  assert.ok(result.body.input.includes(latest), '当前子代理来信保持原生');
+});
+
+test('子代理来信打断相邻推理与工具段，不能低估供应商轮数', () => {
+  const agent = agentHistory(1).input.find(x => x.type === 'agent_message');
+  const input = [{ type: 'reasoning', summary: [] }, agent, { role: 'assistant', content: '继续' }];
+  assert.equal(runCount(input), 2);
+});
+
+test('多代理历史第二批归档、追加历史的固定前缀与幂等保持有效', () => {
+  const a = prepareRequest(agentHistory(100));
+  const b = prepareRequest(agentHistory(101));
+  const second = prepareRequest(agentHistory(189));
+  assert.equal(second.report.archiveBatches, 2);
+  assert.equal(second.report.afterRuns, 1);
+  assert.deepEqual(unpack(second.body.input), agentHistory(189).input);
+  assert.deepEqual(a.body.input.find(x => decodeArchive(x)), b.body.input.find(x => decodeArchive(x)));
+  assert.equal(prepareRequest(a.body).report.reason, 'below_threshold');
+});
+
+test('非法或非文本子代理来信不猜测语义、不改写原始请求', () => {
+  const valid = agentHistory(1).input.find(x => x.type === 'agent_message');
+  for (const invalid of [
+    { ...valid, author: null }, { ...valid, author: '  ' }, { ...valid, recipient: '' },
+    { ...valid, content: [{ type: 'input_image', image_url: 'https://example.invalid/image' }] }
+  ]) {
+    const body = textHistory(100);
+    body.input.splice(10, 0, invalid);
+    const before = structuredClone(body);
+    const result = prepareRequest(body);
+    assert.equal(result.body, undefined);
+    assert.equal(result.report.reason, 'invalid_agent_message');
+    assert.deepEqual(body, before);
+  }
 });
 
 test('并行同名工具乱序返回仍保持原顺序和参数字符串', () => {
@@ -247,6 +293,39 @@ test('诊断只有计数和原因；dryRun 不修改请求', () => {
   assert.equal(ctx.state.xingchiLongSession.afterRuns, expectedWindow(100));
   assert.equal(JSON.stringify(ctx.state).includes('历史'), false);
   assert.equal(JSON.stringify(ctx.state).includes('call_'), false);
+});
+
+test('高轮数遇早期未知项时默认警告，只输出诊断、不泄露原始字段', t => {
+  const warnings = [];
+  t.mock.method(console, 'warn', text => warnings.push(text));
+  const body = agentHistory(100);
+  body.input.splice(1, 0, { type: 'private_unknown_type', secret: '私有正文以及凭据' });
+  const original = structuredClone(body);
+  const ctx = context();
+  assert.equal(onProvider(body, ctx), undefined);
+  assert.deepEqual(body, original);
+  assert.equal(ctx.state.xingchiLongSession.beforeRuns, 100);
+  assert.equal(ctx.state.xingchiLongSession.countIsDiagnostic, true);
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /unsupported_item/);
+  for (const value of ['private_unknown_type', '私有正文', '/root', 'call_']) assert.equal(warnings[0].includes(value), false);
+  onProvider(body, context('casa'));
+  onProvider(agentHistory(100), context());
+  onProvider(agentHistory(1), context());
+  onProvider(agentHistory(100), context('xingchiapi', 'responses', { dryRun: true }));
+  assert.equal(warnings.length, 1, '正常归档、低轮数、dryRun、其他供应商不发警告');
+});
+
+test('高轮数超字符预算时保留原文并警告，不因 console 缺失导致钩子失败', t => {
+  const warnings = [];
+  t.mock.method(console, 'warn', text => warnings.push(text));
+  const ctx = context('xingchiapi', 'responses', { maxInputCharacters: 10000 });
+  const body = agentHistory(100);
+  assert.equal(onProvider(body, ctx), undefined);
+  assert.equal(warnings.length, 1);
+  assert.equal(ctx.state.xingchiLongSession.reason, 'input_character_limit');
+  t.mock.property(globalThis, 'console', undefined);
+  assert.equal(onProvider(body, context('xingchiapi', 'responses', { maxInputCharacters: 10000 })), undefined);
 });
 
 test('输入项和字符预算只旁路，不截断；编码膨胀后二次检查', () => {

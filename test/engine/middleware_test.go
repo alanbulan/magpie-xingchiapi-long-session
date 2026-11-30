@@ -200,3 +200,50 @@ func TestMoejsToolsAndOpaqueTail(t *testing.T) {
 		t.Fatalf("不正确的原生工具后缀：%d/%d/%d", count, reasoning, len(pending))
 	}
 }
+
+func TestMoejsAgentMessagesLargeHistory(t *testing.T) {
+	rt, hook := load(t)
+	items := []any{map[string]any{"role": "system", "content": "保留系统约束"}}
+	for i := 0; i < 101; i++ {
+		items = append(items,
+			map[string]any{"type": "agent_message", "author": "/root/child", "recipient": "/root",
+				"content": []any{map[string]any{"type": "input_text", "text": strings.Repeat("合成进度", 800)}},
+				"internal_chat_message_metadata_passthrough": map[string]any{"synthetic": true}},
+			map[string]any{"type": "reasoning", "summary": []any{}, "encrypted_content": "opaque_synthetic"},
+			map[string]any{"type": "function_call", "call_id": fmt.Sprint("call_", i), "name": "echo", "arguments": `{ "value": "原字符串" }`},
+			map[string]any{"type": "function_call_output", "call_id": fmt.Sprint("call_", i), "output": "合成结果"})
+	}
+	body, _ := json.Marshal(map[string]any{"input": items, "stream": true})
+	out, elapsed := invoke(t, rt, hook, body, "xingchiapi")
+	t.Logf("101 段含多代理来信，输入 %d 字节、输出 %d 字节：%v", len(body), len(out), elapsed)
+	var response struct {
+		Input  []map[string]any `json:"input"`
+		Stream bool             `json:"stream"`
+	}
+	if err := json.Unmarshal(out, &response); err != nil {
+		t.Fatal(err)
+	}
+	agents, calls, results := 0, 0, 0
+	for _, item := range response.Input {
+		switch item["type"] {
+		case "agent_message":
+			agents++
+			if item["author"] != "/root/child" || item["recipient"] != "/root" {
+				t.Fatal("原生子代理身份被改写")
+			}
+		case "function_call":
+			calls++
+		case "function_call_output":
+			results++
+		}
+	}
+	if agents != 7 || calls != 7 || results != 7 || !response.Stream {
+		t.Fatalf("多代理后缀错误 %d/%d/%d/stream=%v", agents, calls, results, response.Stream)
+	}
+	// 宿主提供 console，但引擎单测故意不注入：旁路警告也不能抛异常。
+	items = append([]any{map[string]any{"type": "future_item"}}, items...)
+	body, _ = json.Marshal(map[string]any{"input": items, "stream": true})
+	if bypass, _ := invoke(t, rt, hook, body, "xingchiapi"); bypass != nil {
+		t.Fatal("未知项必须保持原请求")
+	}
+}

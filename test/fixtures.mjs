@@ -21,3 +21,19 @@ export function toolHistory(rounds) {
     tools: [{ type: 'function', name: 'echo', description: '合成回声工具，不执行任何系统操作', parameters: { type: 'object', properties: { value: { type: 'string' } }, required: ['value'], additionalProperties: false }, strict: true }]
   };
 }
+
+// 模拟 Codex 多代理输入：子代理来信是新的输入边界，不能并入相邻 assistant 段。
+export function agentHistory(rounds) {
+  const body = toolHistory(rounds);
+  body.input = body.input.flatMap((item, index) => item.type === 'function_call' ? [
+    {
+      type: 'agent_message', id: 'agent_msg_' + index,
+      author: '/root/synthetic_child', recipient: '/root',
+      content: [{ type: 'input_text', text: '合成子代理进度 ' + index }],
+      internal_chat_message_metadata_passthrough: { synthetic: true }
+    },
+    { type: 'reasoning', summary: [], encrypted_content: 'opaque_synthetic_' + index },
+    item
+  ] : [item]);
+  return body;
+}

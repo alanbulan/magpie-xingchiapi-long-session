@@ -1,6 +1,6 @@
 {
   "name": "magpie-xingchiapi-long-session",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "仅用于星辰供应商的 MagPie 长会话中间件：完整归档较早历史，减少 Responses assistant 连续段",
   "type": "module",
   "license": "MIT",
