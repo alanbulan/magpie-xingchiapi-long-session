@@ -173,12 +173,308 @@
     "passed": false
   },
   "GitHub更新后验收": {
-    "状态": "待发布并通过GitHub更新后验证"
+    "状态": "已通过GitHub前端更新并启用；安装源码一致；最终规范样本四项通过",
+    "安装": {
+      "日期": "2026-11-30",
+      "版本": "0.1.1",
+      "安装提交": "d50aeeb2a4800ea3191dd983aa333173bcb5be2d",
+      "来源": "github:alanbulan/magpie-xingchiapi-long-session",
+      "已启用": true,
+      "运行源码SHA256": {
+        "xingchiapi.middleware.mjs": "0093cd9c0c78c22165b44987494b330d01b46c366e051861daa7c3a1f8f00dff",
+        "lib/long-session.mjs": "2e5caf90d9c7f073a3842c10eb56b878ba603469e8f00570e3051032f4aa0ad6",
+        "lib/archive.mjs": "c80aa26fc3a5e71ddac4526dc78a8902ecc38825fb6a95ba868b7d6816faf85b",
+        "config.schema.json": "de8e016b6701b9cfdfd8d0ab6ebb9478e95075e9f09a1a2c1c40d7e284e1a64e"
+      }
+    },
+    "配置": {
+      "日期": "2026-11-30",
+      "本次更新仅通过GitHub前端完成": true,
+      "其它配置逐字节一致": {
+        "providers.json": true,
+        "settings.json": true,
+        "gateway.json": true,
+        "plugins.json": true
+      }
+    },
+    "原始完整多代理文本": {
+      "日期": "2026-11-30",
+      "版本": "0.1.1",
+      "阶段": "安装后规范ID文本复验",
+      "方法": "未预处理的完整多代理历史经本机既有 MagPie；由实际安装中间件归档",
+      "系统工具执行次数": 0,
+      "rows": [
+        {
+          "case": "安装后规范ID文本复验原始100段多代理回忆",
+          "stream": true,
+          "inputItems": 302,
+          "clientSideArchive": false,
+          "http": 200,
+          "contentType": "text/event-stream; charset=utf-8",
+          "completedEvents": 1,
+          "textDeltas": 10,
+          "argumentDeltas": 0,
+          "errorCode": null,
+          "pass": true,
+          "text": " XINGCHI_HISTORY_MARKER_3071",
+          "usage": {
+            "input_tokens": 14744,
+            "input_tokens_details": {
+              "cached_tokens": 0
+            },
+            "output_tokens": 13,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 14757
+          },
+          "elapsedMs": 8057,
+          "contentCorrect": true
+        },
+        {
+          "case": "安装后规范ID文本复验原始189段多代理回忆",
+          "stream": true,
+          "inputItems": 569,
+          "clientSideArchive": false,
+          "http": 200,
+          "contentType": "text/event-stream",
+          "completedEvents": 1,
+          "textDeltas": 10,
+          "argumentDeltas": 0,
+          "errorCode": null,
+          "pass": true,
+          "text": " XINGCHI_HISTORY_MARKER_3071",
+          "usage": {
+            "input_tokens": 24779,
+            "input_tokens_details": {
+              "cached_tokens": 0
+            },
+            "output_tokens": 13,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 24792
+          },
+          "elapsedMs": 9317,
+          "contentCorrect": true
+        }
+      ],
+      "passed": true
+    },
+    "原始完整多代理工具": {
+      "日期": "2026-11-30",
+      "版本": "0.1.1",
+      "阶段": "安装后规范ID工具复验",
+      "方法": "未预处理的完整多代理历史经本机既有 MagPie；由实际安装中间件归档",
+      "系统工具执行次数": 0,
+      "rows": [
+        {
+          "case": "安装后规范ID工具复验原始100段多代理工具调用",
+          "stream": true,
+          "inputItems": 302,
+          "clientSideArchive": false,
+          "http": 200,
+          "contentType": "text/event-stream; charset=utf-8",
+          "completedEvents": 1,
+          "textDeltas": 12,
+          "argumentDeltas": 11,
+          "errorCode": null,
+          "pass": true,
+          "text": "我将使用指定的 value 执行本次调用。",
+          "usage": {
+            "input_tokens": 15517,
+            "input_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_30m_tokens": 0,
+                "ttl_12h_tokens": 0
+              }
+            },
+            "output_tokens": 78,
+            "output_tokens_details": {
+              "reasoning_tokens": 33
+            },
+            "total_tokens": 15595
+          },
+          "elapsedMs": 6109,
+          "contentCorrect": true
+        },
+        {
+          "case": "安装后规范ID工具复验完整多代理历史加本轮工具结果",
+          "stream": true,
+          "inputItems": 307,
+          "clientSideArchive": false,
+          "http": 200,
+          "contentType": "text/event-stream",
+          "completedEvents": 1,
+          "textDeltas": 7,
+          "argumentDeltas": 0,
+          "errorCode": null,
+          "pass": true,
+          "text": "XINGCHI_LIVE_TOOL_OK",
+          "usage": {
+            "input_tokens": 15626,
+            "input_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_30m_tokens": 0,
+                "ttl_12h_tokens": 0
+              }
+            },
+            "output_tokens": 11,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 15637
+          },
+          "elapsedMs": 2980,
+          "contentCorrect": true
+        }
+      ],
+      "passed": true
+    },
+    "真实输出状态": {
+      "线上实际返回类型": [
+        "reasoning",
+        "message",
+        "function_call"
+      ],
+      "推理项数": 1,
+      "含加密推理项数": 1,
+      "第二轮完整回传真实输出": true,
+      "加密内容不打印": true
+    },
+    "全部通过": true,
+    "最终成功请求数": 4
   },
   "边界": [
     "旧版线上复现和候选验证均为合成请求",
     "真实会话只读日志重建回放，没有把业务正文用于新的线上测试",
     "不触发客户端compact，不保证任意Goal无限执行",
     "首次开发阶段非流式超时及无效JSON仍未定位"
-  ]
+  ],
+  "安装后首次尝试": {
+    "日期": "2026-11-30",
+    "版本": "0.1.1",
+    "阶段": "安装后",
+    "方法": "未预处理的完整多代理历史经本机既有 MagPie；由实际安装中间件归档",
+    "系统工具执行次数": 0,
+    "rows": [
+      {
+        "case": "安装后原始100段多代理回忆",
+        "stream": true,
+        "inputItems": 302,
+        "clientSideArchive": false,
+        "http": 200,
+        "contentType": "text/event-stream; charset=utf-8",
+        "completedEvents": 1,
+        "textDeltas": 9,
+        "argumentDeltas": 0,
+        "errorCode": null,
+        "pass": true,
+        "text": "XINGCHI_HISTORY_MARKER_3071",
+        "usage": {
+          "input_tokens": 28729,
+          "input_tokens_details": {
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 28726
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 13,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 28742
+        },
+        "elapsedMs": 5376,
+        "contentCorrect": true
+      },
+      {
+        "case": "安装后原始189段多代理回忆",
+        "stream": true,
+        "inputItems": 569,
+        "clientSideArchive": false,
+        "http": 200,
+        "contentType": "text/event-stream; charset=utf-8",
+        "completedEvents": 1,
+        "textDeltas": 9,
+        "argumentDeltas": 0,
+        "errorCode": null,
+        "pass": true,
+        "text": "XINGCHI_HISTORY_MARKER_3071",
+        "usage": {
+          "input_tokens": 38670,
+          "input_tokens_details": {
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 20365
+            },
+            "cached_tokens": 18302
+          },
+          "output_tokens": 13,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 38683
+        },
+        "elapsedMs": 4046,
+        "contentCorrect": true
+      },
+      {
+        "case": "安装后原始100段多代理工具调用",
+        "stream": true,
+        "inputItems": 402,
+        "clientSideArchive": false,
+        "http": 400,
+        "contentType": "application/json; charset=utf-8",
+        "errorCode": null,
+        "pass": false,
+        "text": "",
+        "usage": null,
+        "elapsedMs": 2115,
+        "contentCorrect": false
+      }
+    ],
+    "passed": false
+  },
+  "合成样本规范问题": {
+    "结果": {
+      "日期": "2026-11-30",
+      "版本": "0.1.1",
+      "阶段": "安装后原生工具复验",
+      "方法": "未预处理的完整多代理历史经本机既有 MagPie；由实际安装中间件归档",
+      "系统工具执行次数": 0,
+      "rows": [
+        {
+          "case": "安装后原生工具复验原始100段多代理工具调用",
+          "stream": true,
+          "inputItems": 302,
+          "clientSideArchive": false,
+          "http": 200,
+          "contentType": "text/event-stream; charset=utf-8",
+          "completedEvents": 0,
+          "textDeltas": 1,
+          "argumentDeltas": 0,
+          "errorCode": "invalid_value",
+          "pass": false,
+          "text": "",
+          "usage": null,
+          "elapsedMs": 4868,
+          "contentCorrect": false
+        }
+      ],
+      "passed": false
+    },
+    "明确错误": "invalid_value：合成 agent_message.id 必须以 amsg 开头",
+    "处置": "修正测试数据中的ID；不改写用户原生ID，不把人工reasoning项用于最终验收",
+    "真实会话63条来信ID均符合协议要求": true,
+    "说明": "不能由后续ID错误反推早先90秒无业务事件的唯一原因；保留全部失败"
+  },
+  "本轮HTTP尝试数": 13,
+  "业务正文线上发送次数": 0,
+  "实际CodexGoal验收": "未重跑、未恢复原Goal；真实会话只作只读日志回放，线上为合成协议验收"
 }

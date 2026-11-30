@@ -27,7 +27,7 @@ export function agentHistory(rounds) {
   const body = toolHistory(rounds);
   body.input = body.input.flatMap((item, index) => item.type === 'function_call' ? [
     {
-      type: 'agent_message', id: 'agent_msg_' + index,
+      type: 'agent_message', id: 'amsg_synthetic_' + index,
       author: '/root/synthetic_child', recipient: '/root',
       content: [{ type: 'input_text', text: '合成子代理进度 ' + index }],
       internal_chat_message_metadata_passthrough: { synthetic: true }
