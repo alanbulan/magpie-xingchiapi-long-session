@@ -235,13 +235,234 @@
     ]
   },
   "GitHub更新后验收": {
-    "状态": "待更新后发送原始完整input验证",
-    "请求数": 0
+    "状态": "已通过MagPie前端从GitHub更新并启用，实际安装验收通过",
+    "运行代码提交": "6b07632c1181645769167f46a13128eb801c5dce",
+    "版本": "0.1.2",
+    "来源": "github:alanbulan/magpie-xingchiapi-long-session",
+    "已启用": true,
+    "核心源码": [
+      {
+        "文件": "xingchiapi.middleware.mjs",
+        "一致": true,
+        "SHA256": "0093cd9c0c78c22165b44987494b330d01b46c366e051861daa7c3a1f8f00dff"
+      },
+      {
+        "文件": "lib/archive.mjs",
+        "一致": true,
+        "SHA256": "c80aa26fc3a5e71ddac4526dc78a8902ecc38825fb6a95ba868b7d6816faf85b"
+      },
+      {
+        "文件": "lib/long-session.mjs",
+        "一致": true,
+        "SHA256": "746acfc29e6dbd73101216badf26f1494d908f5cddb1a26cd309b5ecdf9808f9"
+      },
+      {
+        "文件": "config.schema.json",
+        "一致": true,
+        "SHA256": "de8e016b6701b9cfdfd8d0ab6ebb9478e95075e9f09a1a2c1c40d7e284e1a64e"
+      }
+    ],
+    "配置对比": [
+      {
+        "文件": "providers.json",
+        "逐字节一致": true
+      },
+      {
+        "文件": "settings.json",
+        "逐字节一致": true
+      },
+      {
+        "文件": "plugins.json",
+        "逐字节一致": true
+      },
+      {
+        "文件": "gateway.json",
+        "逐字节一致": true
+      }
+    ],
+    "方法": "默认不预处理，发送原始完整 input，由实际安装的中间件归档",
+    "stream": true,
+    "系统工具执行次数": 0,
+    "请求数": 7,
+    "通过": true,
+    "rows": [
+      {
+        "验收项": "子代理A完整100段含父级未闭合调用",
+        "http": 200,
+        "code": null,
+        "completedEvents": 1,
+        "deltas": 8,
+        "usage": {
+          "input_tokens": 29969,
+          "input_tokens_details": {
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 29966
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 12,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 29981
+        },
+        "returnedReasoningItems": 0,
+        "contentCorrect": true,
+        "pass": true,
+        "elapsedMs": 5014
+      },
+      {
+        "验收项": "子代理B完整189段含父级未闭合调用",
+        "http": 200,
+        "code": null,
+        "completedEvents": 1,
+        "deltas": 9,
+        "usage": {
+          "input_tokens": 40360,
+          "input_tokens_details": {
+            "cached_tokens": 9161
+          },
+          "output_tokens": 12,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 40372
+        },
+        "returnedReasoningItems": 0,
+        "contentCorrect": true,
+        "pass": true,
+        "elapsedMs": 10718
+      },
+      {
+        "验收项": "切回子代理A继续，不能串入B的状态",
+        "http": 200,
+        "code": null,
+        "completedEvents": 1,
+        "deltas": 8,
+        "usage": {
+          "input_tokens": 29995,
+          "input_tokens_details": {
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 26
+            },
+            "cached_tokens": 29966
+          },
+          "output_tokens": 12,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 30007
+        },
+        "returnedReasoningItems": 0,
+        "contentCorrect": true,
+        "pass": true,
+        "elapsedMs": 3930
+      },
+      {
+        "验收项": "子代理A独立工具调用",
+        "http": 200,
+        "code": null,
+        "completedEvents": 1,
+        "deltas": 22,
+        "usage": {
+          "input_tokens": 30112,
+          "input_tokens_details": {
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 29996
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 41,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 30153
+        },
+        "returnedReasoningItems": 0,
+        "contentCorrect": true,
+        "pass": true,
+        "elapsedMs": 4175
+      },
+      {
+        "验收项": "子代理B独立工具调用",
+        "http": 200,
+        "code": null,
+        "completedEvents": 1,
+        "deltas": 13,
+        "usage": {
+          "input_tokens": 40733,
+          "input_tokens_details": {
+            "cached_tokens": 20308
+          },
+          "output_tokens": 24,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 40757
+        },
+        "returnedReasoningItems": 0,
+        "contentCorrect": true,
+        "pass": true,
+        "elapsedMs": 13864
+      },
+      {
+        "验收项": "子代理A完整输出与工具结果回传",
+        "http": 200,
+        "code": null,
+        "completedEvents": 1,
+        "deltas": 8,
+        "usage": {
+          "input_tokens": 30102,
+          "input_tokens_details": {
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 11775
+            },
+            "cached_tokens": 18324
+          },
+          "output_tokens": 12,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 30114
+        },
+        "returnedReasoningItems": 0,
+        "contentCorrect": true,
+        "pass": true,
+        "elapsedMs": 4325
+      },
+      {
+        "验收项": "子代理B完整输出与工具结果回传",
+        "http": 200,
+        "code": null,
+        "completedEvents": 1,
+        "deltas": 9,
+        "usage": {
+          "input_tokens": 40484,
+          "input_tokens_details": {
+            "cached_tokens": 20240
+          },
+          "output_tokens": 12,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 40496
+        },
+        "returnedReasoningItems": 0,
+        "contentCorrect": true,
+        "pass": true,
+        "elapsedMs": 7893
+      }
+    ]
   },
   "边界": [
     "本次线上响应无reasoning项，不宣称加密状态线上验收",
     "搜索原生保留经过本地与moejs测试，本轮未重新执行线上搜索",
     "未重新启动或验证用户原Goal；不保证任意任务无限运行",
     "未知格式、超预算或原生状态过多仍可能旁路并触发原站限制"
-  ]
+  ],
+  "本轮线上请求数": 14
 }
