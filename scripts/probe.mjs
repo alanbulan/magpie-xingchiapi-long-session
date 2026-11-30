@@ -21,7 +21,7 @@ export async function probe({ baseUrl, apiKey, model = 'gpt-6.1-sol', userAgent,
     try {
       const response = await fetch(url, {
         method: 'POST', redirect: 'error', signal: AbortSignal.timeout(60000),
-        headers: { authorization: 'Bearer ' + apiKey, 'content-type': 'application/json', 'user-agent': userAgent || 'magpie-xingchiapi-long-session-test/0.1.2' },
+        headers: { authorization: 'Bearer ' + apiKey, 'content-type': 'application/json', 'user-agent': userAgent || 'magpie-xingchiapi-long-session-test/0.1.3' },
         body: JSON.stringify({ ...body, model })
       });
       row.http = response.status;

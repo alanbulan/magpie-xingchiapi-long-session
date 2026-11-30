@@ -288,3 +288,41 @@ func TestMoejsIndependentForksWithNativeState(t *testing.T) {
 		}
 	}
 }
+
+func TestMoejsCompactedGoalContext(t *testing.T) {
+	rt, hook := load(t)
+	var body map[string]any
+	if err := json.Unmarshal(history(101, strings.Repeat("合成", 1600)), &body); err != nil {
+		t.Fatal(err)
+	}
+	context := map[string]any{"type": "function_call_output", "id": "fco_synthetic_goal", "name": "goal_objective", "namespace": "agent", "output": "合成 Goal 上下文"}
+	state := map[string]any{"type": "compaction", "encrypted_content": "offline_state_only"}
+	body["input"] = append([]any{state, context}, body["input"].([]any)...)
+	input, _ := json.Marshal(body)
+	out, elapsed := invoke(t, rt, hook, input, "xingchiapi")
+	t.Logf("压缩后 Goal 具名上下文，输入 %d 字节：%v", len(input), elapsed)
+	var result struct {
+		Input []map[string]any `json:"input"`
+	}
+	if err := json.Unmarshal(out, &result); err != nil {
+		t.Fatal(err)
+	}
+	contexts, compactions, runs := 0, 0, 0
+	for _, item := range result.Input {
+		if item["id"] == "fco_synthetic_goal" {
+			contexts++
+			if _, exists := item["call_id"]; exists || item["output"] != "合成 Goal 上下文" {
+				t.Fatal("上下文被伪造成工具结果或正文被修改")
+			}
+		}
+		if item["type"] == "compaction" {
+			compactions++
+		}
+		if item["role"] == "assistant" {
+			runs++
+		}
+	}
+	if contexts != 1 || compactions != 1 || runs != 7 {
+		t.Fatalf("Goal 原生状态或归档段数不符：%d/%d/%d", contexts, compactions, runs)
+	}
+}

@@ -1,5 +1,5 @@
 import { pathToFileURL } from 'node:url';
-import { subagentHistory } from '../test/fixtures.mjs';
+import { subagentHistory, goalContextOutput } from '../test/fixtures.mjs';
 
 const spec = [
   { path: '/root/synthetic_a', rounds: 100, marker: 'XINGCHI_CHILD_A_6149' },
@@ -11,6 +11,8 @@ function requestFor(branch, tools) {
   const body = subagentHistory(branch.rounds, branch.path, branch.marker);
   // fixtures 中的人工 opaque 状态只用于离线测试，不构造线上推理项。
   body.input = body.input.filter(item => item.type !== 'reasoning');
+  // compact 后的具名上下文不能再让整份历史被旁路；只使用合成文本。
+  body.input.splice(4, 0, goalContextOutput());
   body.stream = true;
   body.include = ['reasoning.encrypted_content'];
   body.tool_choice = tools ? { type: 'function', name: 'echo' } : 'none';
@@ -65,7 +67,7 @@ export async function probeSubagents({ baseUrl, apiKey, model = 'gpt-6.1-sol', u
     try {
       const response = await fetchImpl(url, {
         method: 'POST', redirect: 'error', signal: AbortSignal.timeout(timeoutMs),
-        headers: { authorization: 'Bearer ' + apiKey, 'content-type': 'application/json', 'user-agent': userAgent || 'magpie-xingchiapi-subagents-test/0.1.2' },
+        headers: { authorization: 'Bearer ' + apiKey, 'content-type': 'application/json', 'user-agent': userAgent || 'magpie-xingchiapi-subagents-test/0.1.3' },
         body: JSON.stringify({ ...body, model })
       });
       row.http = response.status;

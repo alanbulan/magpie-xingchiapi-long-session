@@ -61,3 +61,10 @@ export function searchRecords() {
     { type: 'tool_search_output', id: 'tso_synthetic', call_id: 'call_search', status: 'completed', execution: 'client', tools: [{ type: 'namespace', name: 'synthetic', tools: [{ type: 'function', name: 'echo', parameters: { type: 'object' } }] }] }
   ];
 }
+
+// 合成的具名上下文输出，形状取自 compact 后的 Goal 追加记录；不伪造工具调用。
+export function goalContextOutput() {
+  return { type: 'function_call_output', id: 'fco_synthetic_goal_context', name: 'goal_objective', namespace: 'agent',
+    output: '合成 Goal 上下文：继续当前任务，不执行系统工具。',
+    internal_chat_message_metadata_passthrough: { synthetic: true } };
+}
