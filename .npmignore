@@ -1,0 +1,6 @@
+.private/
+test/
+scripts/
+.github/
+.env*
+*.tgz

@@ -1,0 +1,39 @@
+{
+  "name": "magpie-xingchiapi-long-session",
+  "version": "0.1.0",
+  "description": "仅用于星辰供应商的 MagPie 长会话中间件：完整归档较早历史，减少 Responses assistant 连续段",
+  "type": "module",
+  "license": "MIT",
+  "files": [
+    "xingchiapi.middleware.mjs",
+    "lib/",
+    "config.schema.json",
+    "README.md",
+    "docs/"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "test:bun": "bun test test/",
+    "test:engine": "cd test/engine && GOTOOLCHAIN=local go test -count=1 -v ./...",
+    "inspect": "node scripts/inspect.mjs",
+    "probe": "node scripts/probe.mjs",
+    "pack:check": "node scripts/check-package.mjs"
+  },
+  "engines": { "node": ">=24" },
+  "keywords": ["magpie", "magpie-middleware", "xingchiapi", "responses"],
+  "magpie": {
+    "name": "星辰长会话",
+    "summary": {
+      "zh": "仅处理 xingchiapi 的 Responses 完整历史；不摘要、不截断，不改供应商地址和客户端日志。归档部分改为可还原的数据表示。"
+    },
+    "middleware": "./xingchiapi.middleware.mjs",
+    "options": {
+      "activateAtRuns": 95,
+      "keepRecentRuns": 1,
+      "maxInputItems": 20000,
+      "maxInputCharacters": 2000000,
+      "dryRun": false,
+      "diagnostics": false
+    }
+  }
+}

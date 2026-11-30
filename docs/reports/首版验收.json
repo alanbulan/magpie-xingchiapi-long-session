@@ -1,0 +1,283 @@
+{
+  "日期": "2026-11-30",
+  "版本": "0.1.0",
+  "供应商": "xingchiapi",
+  "入口协议": "responses",
+  "实现方式": "默认95段触发，固定94段批次结构归档，保留至少1段原生工具链；不触发客户端内置compact",
+  "源码哈希": {
+    "xingchiapi.middleware.mjs": "c627a022e80ed5b9246d984bb23db4ed3094baafd7c8219aceb8f8ec1954c8cc",
+    "lib/long-session.mjs": "b6621ad49d0ebc1e1a17e91c67edf112fa1e7fe64170eda5db274318a82173d9",
+    "lib/archive.mjs": "c80aa26fc3a5e71ddac4526dc78a8902ecc38825fb6a95ba868b7d6816faf85b"
+  },
+  "本地验证": {
+    "Node": "49/49",
+    "Bun": "49/49",
+    "moejs": "2/2",
+    "moejs版本": "0.1.0",
+    "本机MagPie": "0.1.5070"
+  },
+  "原站七项验收": {
+    "通过": true,
+    "结果": [
+      {
+        "case": "原生99段基线",
+        "http": 200,
+        "code": null,
+        "responseStatus": "completed",
+        "pass": true,
+        "elapsedMs": 3318,
+        "usage": {
+          "input_tokens": 6035,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 0,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 13,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 6048
+        }
+      },
+      {
+        "case": "原生100段边界",
+        "http": 400,
+        "code": "session_turn_limit_exceeded",
+        "pass": true,
+        "elapsedMs": 184
+      },
+      {
+        "case": "归档100段并回忆首轮验证码",
+        "http": 200,
+        "code": null,
+        "responseStatus": "completed",
+        "pass": true,
+        "memoryCorrect": true,
+        "elapsedMs": 12750,
+        "usage": {
+          "input_tokens": 23040,
+          "input_tokens_details": {
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 23037
+          },
+          "output_tokens": 13,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 23053
+        }
+      },
+      {
+        "case": "归档101段并回忆首轮验证码",
+        "http": 200,
+        "code": null,
+        "responseStatus": "completed",
+        "pass": true,
+        "memoryCorrect": true,
+        "elapsedMs": 10208,
+        "usage": {
+          "input_tokens": 23058,
+          "input_tokens_details": {
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 4748
+            },
+            "cached_tokens": 18307
+          },
+          "output_tokens": 13,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 23071
+        }
+      },
+      {
+        "case": "归档100轮后请求真实工具结构",
+        "http": 200,
+        "code": null,
+        "responseStatus": "completed",
+        "pass": true,
+        "toolArgumentsCorrect": true,
+        "elapsedMs": 54020,
+        "usage": {
+          "input_tokens": 8985,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 23,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 9008
+        }
+      },
+      {
+        "case": "原生工具结果回传并继续",
+        "http": 200,
+        "code": null,
+        "responseStatus": "completed",
+        "pass": true,
+        "toolResultCorrect": true,
+        "elapsedMs": 45643,
+        "usage": {
+          "input_tokens": 9047,
+          "input_tokens_details": {
+            "cached_tokens": 7065
+          },
+          "output_tokens": 11,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 9058
+        }
+      },
+      {
+        "case": "归档101段保留原生SSE",
+        "http": 200,
+        "code": null,
+        "responseStatus": "completed",
+        "pass": true,
+        "memoryCorrect": true,
+        "streamCompletedEvents": 1,
+        "streamDeltas": 9,
+        "elapsedMs": 3301,
+        "usage": {
+          "input_tokens": 23058,
+          "input_tokens_details": {
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 23055
+          },
+          "output_tokens": 13,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 23071
+        }
+      }
+    ]
+  },
+  "第二批与本机同步复验": [
+    {
+      "case": "原站189段第二批归档",
+      "http": 200,
+      "code": null,
+      "status": "completed",
+      "pass": true,
+      "elapsedMs": 10869,
+      "diagnostic": {
+        "applied": true,
+        "reason": "archived",
+        "beforeRuns": 189,
+        "afterRuns": 1,
+        "archivedItems": 376,
+        "archives": 2,
+        "archiveBatches": 2,
+        "nextCompactAtRuns": 95,
+        "nativeSuffixStart": 377,
+        "nativeSuffixItems": 3,
+        "pendingToolCalls": 0
+      },
+      "usage": {
+        "input_tokens": 27545,
+        "input_tokens_details": {
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 9235
+          },
+          "cached_tokens": 18307
+        },
+        "output_tokens": 13,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 27558
+      }
+    },
+    {
+      "case": "本机MagPie100段归档复验",
+      "http": 200,
+      "pass": false,
+      "error": "SyntaxError",
+      "elapsedMs": 89867,
+      "diagnostic": {
+        "applied": true,
+        "reason": "archived",
+        "beforeRuns": 100,
+        "afterRuns": 6,
+        "archivedItems": 188,
+        "archives": 1,
+        "archiveBatches": 1,
+        "nextCompactAtRuns": 95,
+        "nativeSuffixStart": 189,
+        "nativeSuffixItems": 13,
+        "pendingToolCalls": 0
+      }
+    }
+  ],
+  "本机流式复验": {
+    "case": "本机MagPie95段原生SSE",
+    "http": 200,
+    "pass": true,
+    "elapsedMs": 6863,
+    "diagnostic": {
+      "applied": true,
+      "reason": "archived",
+      "beforeRuns": 95,
+      "afterRuns": 1,
+      "archivedItems": 188,
+      "archives": 1,
+      "archiveBatches": 1,
+      "nextCompactAtRuns": 95,
+      "nativeSuffixStart": 189,
+      "nativeSuffixItems": 3,
+      "pendingToolCalls": 0
+    },
+    "errorCode": null,
+    "usage": {
+      "input_tokens": 22950,
+      "input_tokens_details": {
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 22947
+      },
+      "output_tokens": 13,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 22963
+    }
+  },
+  "先前未通过项": [
+    {
+      "case": "归档100段并回忆首轮验证码",
+      "pass": false,
+      "memoryCorrect": false,
+      "transportError": "timeout",
+      "elapsedMs": 60002
+    }
+  ],
+  "合成HTTP尝试总数": 15,
+  "系统工具实际执行次数": 0,
+  "配置文件未变": true,
+  "实际安装插件": false,
+  "真实CodexCLI或Goal验收": false,
+  "限制": [
+    "结构归档不等价原生角色或原生加密状态",
+    "首次归档缓存变化不能排除",
+    "本机同步链路超时及JSON解析故障未定位",
+    "未证明任意Goal无限执行",
+    "尚未公开发布或安装"
+  ]
+}

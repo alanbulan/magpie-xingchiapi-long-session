@@ -1,0 +1,202 @@
+package engine_test
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/MoeForge/moejs"
+)
+
+// 按 MagPie 0.1.5070 internal/jsmod 的同一规则编译相对模块。
+// 只测试 JS 引擎契约，不启动或修改本机 MagPie。
+func load(t *testing.T) (*moejs.Runtime, moejs.Hook) {
+	t.Helper()
+	root, err := filepath.Abs("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	file := filepath.Join(root, "xingchiapi.middleware.mjs")
+	src, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	entry, err := moejs.Compile(file, string(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	mods := map[string]*moejs.Module{file: entry}
+	module, err := moejs.Link(entry, func(ref moejs.Referrer, spec string) (*moejs.Module, error) {
+		if !strings.HasPrefix(spec, "./") && !strings.HasPrefix(spec, "../") {
+			return nil, fmt.Errorf("非相对导入 %q", spec)
+		}
+		from := file
+		if ref != nil {
+			from = ref.Name()
+		}
+		path := filepath.Clean(filepath.Join(filepath.Dir(from), filepath.FromSlash(spec)))
+		rel, err := filepath.Rel(root, path)
+		if err != nil || strings.HasPrefix(rel, "..") {
+			return nil, fmt.Errorf("超出插件目录")
+		}
+		if m, ok := mods[path]; ok {
+			return m, nil
+		}
+		source, err := os.ReadFile(path)
+		if err != nil {
+			return nil, err
+		}
+		m, err := moejs.Compile(path, string(source))
+		if err == nil {
+			mods[path] = m
+		}
+		return m, err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	rt := moejs.NewRuntime(moejs.Options{})
+	if err := rt.Load(module); err != nil {
+		t.Fatal(err)
+	}
+	hook, err := module.Hook("onProvider")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return rt, hook
+}
+
+func history(n int, padding string) []byte {
+	items := []any{map[string]any{"role": "system", "content": "原始系统指令"}}
+	for i := 0; i < n; i++ {
+		items = append(items,
+			map[string]any{"role": "user", "content": fmt.Sprintf("用户%d%s", i, padding)},
+			map[string]any{"role": "assistant", "content": fmt.Sprintf("回答%d", i)})
+	}
+	items = append(items, map[string]any{"role": "user", "content": "继续"})
+	b, _ := json.Marshal(map[string]any{"model": "任意路由别名", "stream": true, "max_output_tokens": 60000, "input": items})
+	return b
+}
+
+func invoke(t *testing.T, rt *moejs.Runtime, h moejs.Hook, body []byte, provider string) ([]byte, time.Duration) {
+	t.Helper()
+	defer rt.ReleaseCallData()
+	// 与宿主相同，250ms 包括 ParseJSON、hook 和序列化。
+	start := time.Now()
+	timer := time.AfterFunc(250*time.Millisecond, func() { rt.Interrupt(fmt.Errorf("250ms 预算超时")) })
+	defer timer.Stop()
+	in, err := rt.ParseJSON(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, err := rt.ParseJSON([]byte(fmt.Sprintf(`{"provider":{"id":%q},"protocol":"responses","options":{},"state":{}}`, provider)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, err := rt.Call(h, in, ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out.IsUndefined() {
+		return nil, time.Since(start)
+	}
+	b, err := rt.AppendJSON(nil, out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b, time.Since(start)
+}
+
+func TestMoejsActualHooks(t *testing.T) {
+	rt, hook := load(t)
+	for _, c := range []struct {
+		n       int
+		padding string
+	}{{94, ""}, {95, ""}, {100, ""}, {100, strings.Repeat("字", 200)}, {1000, ""}} {
+		out, elapsed := invoke(t, rt, hook, history(c.n, c.padding), "xingchiapi")
+		t.Logf("%d 轮、填充 %d 字符：%v", c.n, len(c.padding), elapsed)
+		if c.n < 95 {
+			if out != nil {
+				t.Fatal("低于阈值必须 undefined")
+			}
+			continue
+		}
+		var data struct {
+			Input []struct {
+				Role string `json:"role"`
+			}
+			Stream bool `json:"stream"`
+			Max    int  `json:"max_output_tokens"`
+		}
+		if err := json.Unmarshal(out, &data); err != nil {
+			t.Fatal(err)
+		}
+		count := 0
+		for _, item := range data.Input {
+			if item.Role == "assistant" {
+				count++
+			}
+		}
+		expected := c.n - ((c.n-1)/94)*94
+		if count != expected || !data.Stream || data.Max != 60000 {
+			t.Fatalf("引擎运行结果不符：%d 段, stream=%v, max=%d", count, data.Stream, data.Max)
+		}
+	}
+	out, _ := invoke(t, rt, hook, history(100, ""), "casa")
+	if out != nil {
+		t.Fatal("不得作用于 CASA")
+	}
+}
+
+func TestMoejsToolsAndOpaqueTail(t *testing.T) {
+	rt, hook := load(t)
+	items := []any{map[string]any{"role": "user", "content": "合成工具历史"}}
+	for i := 0; i < 100; i++ {
+		if i == 99 {
+			items = append(items, map[string]any{"type": "reasoning", "summary": []any{}, "encrypted_content": "opaque_current"})
+		}
+		items = append(items,
+			map[string]any{"type": "function_call", "call_id": fmt.Sprint("call_", i), "name": "echo", "arguments": `{ "value" : "保持空格" }`},
+			map[string]any{"type": "function_call_output", "call_id": fmt.Sprint("call_", i), "output": "合成结果"})
+	}
+	items = append(items, map[string]any{"role": "user", "content": "继续"})
+	body, _ := json.Marshal(map[string]any{"input": items, "stream": true})
+	out, elapsed := invoke(t, rt, hook, body, "xingchiapi")
+	t.Logf("100 轮工具含 opaque 原生尾部：%v", elapsed)
+	var response struct {
+		Input []map[string]any `json:"input"`
+	}
+	if err := json.Unmarshal(out, &response); err != nil {
+		t.Fatal(err)
+	}
+	count, reasoning := 0, 0
+	pending := map[string]bool{}
+	for _, item := range response.Input {
+		switch item["type"] {
+		case "function_call":
+			count++
+			pending[item["call_id"].(string)] = true
+			if item["arguments"] != `{ "value" : "保持空格" }` {
+				t.Fatal("参数字符串被改写")
+			}
+		case "function_call_output":
+			id := item["call_id"].(string)
+			if !pending[id] {
+				t.Fatal("原生后缀有孤立结果")
+			}
+			delete(pending, id)
+		case "reasoning":
+			reasoning++
+			if item["encrypted_content"] != "opaque_current" {
+				t.Fatal("当前推理状态被改写")
+			}
+		}
+	}
+	if count != 6 || reasoning != 1 || len(pending) != 0 {
+		t.Fatalf("不正确的原生工具后缀：%d/%d/%d", count, reasoning, len(pending))
+	}
+}
