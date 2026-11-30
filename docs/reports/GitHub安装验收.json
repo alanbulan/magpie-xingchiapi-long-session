@@ -1,0 +1,194 @@
+{
+  "日期": "2026-11-30",
+  "版本": "0.1.0",
+  "仓库": "https://github.com/alanbulan/magpie-xingchiapi-long-session",
+  "安装来源": "github:alanbulan/magpie-xingchiapi-long-session",
+  "安装代码提交": "162dd673ad3be49d53a03e9ab3a702a9f5725284",
+  "安装方式": "MagPie 前端 GitHub 安装入口；没有从本机路径安装",
+  "已启用": true,
+  "运行源码SHA256": {
+    "xingchiapi.middleware.mjs": "c627a022e80ed5b9246d984bb23db4ed3094baafd7c8219aceb8f8ec1954c8cc",
+    "lib/long-session.mjs": "b6621ad49d0ebc1e1a17e91c67edf112fa1e7fe64170eda5db274318a82173d9",
+    "lib/archive.mjs": "c80aa26fc3a5e71ddac4526dc78a8902ecc38825fb6a95ba868b7d6816faf85b",
+    "config.schema.json": "3472f3e2ea253f6990faa6a8ddb38ab01ffa830b5543124c32fc4102ea1c8a7b"
+  },
+  "其它配置核验": {
+    "版本": "0.1.0",
+    "来源": "github:alanbulan/magpie-xingchiapi-long-session",
+    "已启用": true,
+    "安装源码一致": {
+      "xingchiapi.middleware.mjs": true,
+      "lib/long-session.mjs": true,
+      "lib/archive.mjs": true,
+      "config.schema.json": true
+    },
+    "其它插件未改": true,
+    "其它配置字节未改": {
+      "providers.json": true,
+      "settings.json": true,
+      "gateway.json": true
+    }
+  },
+  "请求方法": "完整原始 input 通过本机已运行 MagPie；不在脚本内归档；仅 Responses SSE",
+  "测试请求数": 5,
+  "全部通过": true,
+  "系统工具执行次数": 0,
+  "已安装钩子界面统计": {
+    "入口": "onProvider",
+    "累计调用": 32,
+    "平均耗时微秒": 3230,
+    "界面显示错误": false,
+    "说明": "包含本机其它请求，不等于五项验收次数、归档次数或会话段数"
+  },
+  "结果": [
+    {
+      "验收项": "安装后原始94段回忆与流式",
+      "通过": true,
+      "客户端预归档": false,
+      "原始输入项数": 190,
+      "流式": true,
+      "HTTP": 200,
+      "完成事件数": 1,
+      "正文增量数": 9,
+      "工具参数增量数": 0,
+      "首轮信息正确": true,
+      "工具参数正确": null,
+      "工具结果正确": null,
+      "总耗时毫秒": 3205,
+      "原始聚合用量": {
+        "input_tokens": 5945,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 13,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 5958
+      }
+    },
+    {
+      "验收项": "安装后原始100段回忆与流式",
+      "通过": true,
+      "客户端预归档": false,
+      "原始输入项数": 202,
+      "流式": true,
+      "HTTP": 200,
+      "完成事件数": 1,
+      "正文增量数": 9,
+      "工具参数增量数": 0,
+      "首轮信息正确": true,
+      "工具参数正确": null,
+      "工具结果正确": null,
+      "总耗时毫秒": 4442,
+      "原始聚合用量": {
+        "input_tokens": 23040,
+        "input_tokens_details": {
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 23037
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 13,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 23053
+      }
+    },
+    {
+      "验收项": "安装后原始189段回忆与流式",
+      "通过": true,
+      "客户端预归档": false,
+      "原始输入项数": 380,
+      "流式": true,
+      "HTTP": 200,
+      "完成事件数": 1,
+      "正文增量数": 9,
+      "工具参数增量数": 0,
+      "首轮信息正确": true,
+      "工具参数正确": null,
+      "工具结果正确": null,
+      "总耗时毫秒": 4295,
+      "原始聚合用量": {
+        "input_tokens": 27545,
+        "input_tokens_details": {
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 9235
+          },
+          "cached_tokens": 18307
+        },
+        "output_tokens": 13,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 27558
+      }
+    },
+    {
+      "验收项": "安装后原始100轮工具请求",
+      "通过": true,
+      "客户端预归档": false,
+      "原始输入项数": 202,
+      "流式": true,
+      "HTTP": 200,
+      "完成事件数": 1,
+      "正文增量数": 1,
+      "工具参数增量数": 11,
+      "首轮信息正确": null,
+      "工具参数正确": true,
+      "工具结果正确": null,
+      "总耗时毫秒": 6928,
+      "原始聚合用量": {
+        "input_tokens": 8985,
+        "input_tokens_details": {
+          "cached_tokens": 7065
+        },
+        "output_tokens": 23,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 9008
+      }
+    },
+    {
+      "验收项": "安装后完整历史加工具结果继续",
+      "通过": true,
+      "客户端预归档": false,
+      "原始输入项数": 206,
+      "流式": true,
+      "HTTP": 200,
+      "完成事件数": 1,
+      "正文增量数": 8,
+      "工具参数增量数": 0,
+      "首轮信息正确": null,
+      "工具参数正确": null,
+      "工具结果正确": true,
+      "总耗时毫秒": 5355,
+      "原始聚合用量": {
+        "input_tokens": 9047,
+        "input_tokens_details": {
+          "cached_tokens": 7065
+        },
+        "output_tokens": 11,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 9058
+      }
+    }
+  ],
+  "边界": [
+    "验收使用合成协议请求，不是实际 Codex 长时间 Goal",
+    "归档不等于客户端内置 compact",
+    "首次归档可能影响缓存；用量为上游原始值",
+    "首次开发阶段的非流式超时与无效 JSON 未定位"
+  ]
+}
