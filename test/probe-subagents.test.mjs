@@ -29,6 +29,7 @@ test('子代理线上验收脚本默认七次原始SSE，交错两个分支并�
   for (const request of requests) {
     assert.equal(request.stream, true);
     assert.ok(request.input.some(item => item.type === 'function_call_output' && item.namespace === 'agent' && item.name === 'goal_objective' && !Object.hasOwn(item, 'call_id')), '默认必须覆盖压缩后Goal上下文');
+    assert.equal(request.input.filter(item => Array.isArray(item.output) && item.output.some(x => x.type === 'input_image')).length, 2, '默认必须覆盖两条图片工具结果');
     assert.equal(request.input.some(item => decodeArchive(item)), false, '默认不能偷偷先归档再宣称是安装验收');
     assert.ok(analyzeInput(request.input).runStarts.length >= 95);
   }
@@ -47,6 +48,10 @@ test('候选验收只有显式prepare才转换，仍保护父级未闭合调用�
   for (const body of requests) {
     assert.ok(body.input.some(item => decodeArchive(item)));
     assert.ok(body.input.some(item => item.type === 'function_call' && item.call_id === 'call_parent_spawn'));
+    for (const id of ['call_0', 'call_3']) {
+      assert.ok(body.input.some(item => item.type === 'function_call' && item.call_id === id));
+      assert.ok(body.input.some(item => item.type === 'function_call_output' && item.call_id === id && item.output[0].type === 'input_image'));
+    }
     assert.ok(analyzeInput(body.input).runStarts.length < 95);
   }
   assert.ok(report.rows.every(row => row.clientSideArchive));

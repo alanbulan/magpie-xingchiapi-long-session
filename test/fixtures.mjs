@@ -68,3 +68,18 @@ export function goalContextOutput() {
     output: '合成 Goal 上下文：继续当前任务，不执行系统工具。',
     internal_chat_message_metadata_passthrough: { synthetic: true } };
 }
+
+// 一像素合成 PNG，仅供协议验收，不引用用户截图或任何业务文件。
+export function imageBlock() {
+  return { type: 'input_image', detail: 'low', image_url: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNQSFgAAAHEASFiX4r9AAAAAElFTkSuQmCC' };
+}
+
+export function imageToolHistory(rounds) {
+  const body = toolHistory(rounds);
+  for (const index of [0, 3]) {
+    const output = body.input.find(item => item.type === 'function_call_output' && item.call_id === 'call_' + index);
+    if (output) output.output = [imageBlock()];
+  }
+  body.input.splice(1, 0, goalContextOutput());
+  return body;
+}

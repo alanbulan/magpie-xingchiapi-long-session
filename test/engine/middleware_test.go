@@ -326,3 +326,55 @@ func TestMoejsCompactedGoalContext(t *testing.T) {
 		t.Fatalf("Goal 原生状态或归档段数不符：%d/%d/%d", contexts, compactions, runs)
 	}
 }
+
+func TestMoejsMultimodalToolPairs(t *testing.T) {
+	rt, hook := load(t)
+	items := []any{
+		map[string]any{"role": "user", "content": "合成图片工具验收"},
+		map[string]any{"type": "function_call_output", "id": "fco_synthetic_goal", "name": "goal_objective", "namespace": "agent", "output": "合成Goal"},
+	}
+	image := "data:image/png;base64," + strings.Repeat("A", 1500000)
+	for i := 0; i < 100; i++ {
+		var output any = "合成结果"
+		if i == 0 || i == 3 {
+			output = []any{map[string]any{"type": "input_image", "image_url": image, "detail": "low"}}
+			image = "data:image/png;base64,offline_only"
+		}
+		items = append(items,
+			map[string]any{"type": "function_call", "call_id": fmt.Sprint("call_", i), "name": "echo", "arguments": `{ "value" : "保持参数原文" }`},
+			map[string]any{"type": "function_call_output", "call_id": fmt.Sprint("call_", i), "output": output})
+	}
+	items = append(items, map[string]any{"role": "user", "content": "继续"})
+	body, _ := json.Marshal(map[string]any{"input": items, "stream": true})
+	out, elapsed := invoke(t, rt, hook, body, "xingchiapi")
+	t.Logf("两条图片结果与Goal，输入%d字节：%v", len(body), elapsed)
+	var result struct{ Input []map[string]any }
+	if err := json.Unmarshal(out, &result); err != nil {
+		t.Fatal(err)
+	}
+	calls, images := 0, 0
+	pending := map[string]bool{}
+	for _, item := range result.Input {
+		if item["type"] == "function_call" {
+			calls++
+			pending[item["call_id"].(string)] = true
+			if item["arguments"] != `{ "value" : "保持参数原文" }` {
+				t.Fatal("工具参数原文被修改")
+			}
+		}
+		if item["type"] == "function_call_output" {
+			if blocks, ok := item["output"].([]any); ok {
+				images++
+				if !pending[item["call_id"].(string)] || blocks[0].(map[string]any)["type"] != "input_image" {
+					t.Fatal("图片结果与原生调用断开")
+				}
+			}
+			if id, ok := item["call_id"].(string); ok {
+				delete(pending, id)
+			}
+		}
+	}
+	if calls != 8 || images != 2 || len(pending) != 0 {
+		t.Fatalf("原生工具链结果不符：%d/%d/%d", calls, images, len(pending))
+	}
+}
