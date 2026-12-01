@@ -11,7 +11,7 @@ const [pack] = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json'], {
 for (const file of pack.files) {
   assert.ok(!/(^|\/)(node_modules|test|scripts|\.private|\.git|\.env)(\/|$|\.)/.test(file.path), '不能打包私有或开发文件：' + file.path);
 }
-for (const file of ['xingchiapi.middleware.mjs', 'lib/archive.mjs', 'lib/long-session.mjs', 'lib/analysis.mjs', 'lib/items.mjs', 'lib/content.mjs', 'lib/options.mjs', 'config.schema.json', 'README.md']) {
+for (const file of ['xingchiapi.middleware.mjs', 'lib/archive.mjs', 'lib/anthropic.mjs', 'lib/long-session.mjs', 'lib/analysis.mjs', 'lib/items.mjs', 'lib/content.mjs', 'lib/options.mjs', 'config.schema.json', 'README.md']) {
   assert.ok(pack.files.some(item => item.path === file), '缺少插件文件：' + file);
 }
 console.log(JSON.stringify({ version: pkg.version, files: pack.files.length, packedBytes: pack.size, noRuntimeDependencies: true, middlewareOnly: true }));

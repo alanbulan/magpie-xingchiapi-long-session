@@ -83,6 +83,10 @@ func history(n int, padding string) []byte {
 }
 
 func invoke(t *testing.T, rt *moejs.Runtime, h moejs.Hook, body []byte, provider string) ([]byte, time.Duration) {
+	return invokeForProtocol(t, rt, h, body, provider, "responses")
+}
+
+func invokeForProtocol(t *testing.T, rt *moejs.Runtime, h moejs.Hook, body []byte, provider, protocol string) ([]byte, time.Duration) {
 	t.Helper()
 	defer rt.ReleaseCallData()
 	// 与宿主相同，250ms 包括 ParseJSON、hook 和序列化。
@@ -93,7 +97,7 @@ func invoke(t *testing.T, rt *moejs.Runtime, h moejs.Hook, body []byte, provider
 	if err != nil {
 		t.Fatal(err)
 	}
-	ctx, err := rt.ParseJSON([]byte(fmt.Sprintf(`{"provider":{"id":%q},"protocol":"responses","options":{},"state":{}}`, provider)))
+	ctx, err := rt.ParseJSON([]byte(fmt.Sprintf(`{"provider":{"id":%q},"protocol":%q,"options":{},"state":{}}`, provider, protocol)))
 	if err != nil {
 		t.Fatal(err)
 	}

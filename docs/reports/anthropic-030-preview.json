@@ -1,0 +1,211 @@
+{
+  "版本": "0.3.0-beta.1",
+  "日期": "2026-12-01",
+  "宿主": "MagPie 0.1.5225",
+  "客户端": "本机已有 Claude Code 2.1.330",
+  "协议": "Anthropic Messages",
+  "模式": "候选代码预处理后经本机MagPie发送；不是已安装新版验收",
+  "修改真实会话": false,
+  "自动安装新版": false,
+  "完整稳定验收通过": false,
+  "自动检查": {
+    "Node测试": 143,
+    "Bun测试": 143,
+    "同版moejs测试": 9
+  },
+  "原始链路证据": {
+    "合成历史段数": 120,
+    "上游返回的轮数": 105,
+    "结果": "明确的会话轮数上限错误；不能推断所有refusal均由轮数造成"
+  },
+  "当前合并滚动方案": [
+    {
+      "assistantSegments": 100,
+      "toolCalls": 1,
+      "argumentsCorrect": true,
+      "toolExecuted": true,
+      "sourceCountVerified": true,
+      "pass": true,
+      "elapsedSeconds": 14.11,
+      "stopReasons": [
+        null
+      ],
+      "样本": "100及120段工具正向样本",
+      "requests": [
+        {
+          "beforeRuns": 101,
+          "afterRuns": 1,
+          "beforeMessages": 205,
+          "afterMessages": 6,
+          "archives": 100,
+          "archiveMessages": 1,
+          "pendingToolCalls": 0,
+          "nativeIslandItems": 1,
+          "syntheticCalls": 100,
+          "http": 200,
+          "sse": true,
+          "applied": true,
+          "reason": "archived"
+        },
+        {
+          "beforeRuns": 101,
+          "afterRuns": 1,
+          "beforeMessages": 205,
+          "afterMessages": 6,
+          "archives": 100,
+          "archiveMessages": 1,
+          "pendingToolCalls": 0,
+          "nativeIslandItems": 1,
+          "syntheticCalls": 100,
+          "http": 200,
+          "sse": true,
+          "applied": true,
+          "reason": "archived"
+        }
+      ]
+    },
+    {
+      "assistantSegments": 120,
+      "toolCalls": 1,
+      "argumentsCorrect": true,
+      "toolExecuted": true,
+      "sourceCountVerified": true,
+      "pass": true,
+      "elapsedSeconds": 9.19,
+      "stopReasons": [
+        null
+      ],
+      "样本": "100及120段工具正向样本",
+      "requests": [
+        {
+          "beforeRuns": 121,
+          "afterRuns": 1,
+          "beforeMessages": 245,
+          "afterMessages": 6,
+          "archives": 120,
+          "archiveMessages": 1,
+          "pendingToolCalls": 0,
+          "nativeIslandItems": 1,
+          "syntheticCalls": 120,
+          "http": 200,
+          "sse": true,
+          "applied": true,
+          "reason": "archived"
+        }
+      ]
+    },
+    {
+      "assistantSegments": 94,
+      "toolCalls": 0,
+      "argumentsCorrect": false,
+      "toolExecuted": false,
+      "sourceCountVerified": true,
+      "mediaCheck": false,
+      "closureRequested": false,
+      "toolClosureVerified": false,
+      "pass": false,
+      "elapsedSeconds": 32.49,
+      "stopReasons": [
+        "refusal"
+      ],
+      "样本": "边界负向样本",
+      "requests": [
+        {
+          "beforeRuns": 95,
+          "afterRuns": 1,
+          "beforeMessages": 193,
+          "afterMessages": 6,
+          "archives": 94,
+          "archiveMessages": 1,
+          "pendingToolCalls": 0,
+          "nativeIslandItems": 1,
+          "syntheticCalls": 94,
+          "nativeThinkingBlocks": 0,
+          "http": 200,
+          "sse": true,
+          "applied": true,
+          "reason": "archived"
+        },
+        {
+          "beforeRuns": 95,
+          "afterRuns": 1,
+          "beforeMessages": 193,
+          "afterMessages": 6,
+          "archives": 94,
+          "archiveMessages": 1,
+          "pendingToolCalls": 0,
+          "nativeIslandItems": 1,
+          "syntheticCalls": 94,
+          "nativeThinkingBlocks": 0,
+          "http": 200,
+          "sse": true,
+          "applied": true,
+          "reason": "archived"
+        }
+      ]
+    },
+    {
+      "assistantSegments": 188,
+      "toolCalls": 0,
+      "argumentsCorrect": false,
+      "toolExecuted": false,
+      "sourceCountVerified": true,
+      "mediaCheck": true,
+      "closureRequested": true,
+      "toolClosureVerified": false,
+      "pass": false,
+      "elapsedSeconds": 82.07,
+      "stopReasons": [
+        null,
+        "refusal"
+      ],
+      "样本": "媒体及闭环负向样本",
+      "requests": [
+        {
+          "beforeRuns": 189,
+          "afterRuns": 1,
+          "beforeMessages": 381,
+          "afterMessages": 6,
+          "archives": 188,
+          "archiveMessages": 1,
+          "pendingToolCalls": 0,
+          "nativeIslandItems": 1,
+          "syntheticCalls": 188,
+          "nativeThinkingBlocks": 0,
+          "http": 200,
+          "sse": true,
+          "applied": true,
+          "reason": "archived"
+        },
+        {
+          "beforeRuns": 189,
+          "afterRuns": 1,
+          "beforeMessages": 381,
+          "afterMessages": 6,
+          "archives": 188,
+          "archiveMessages": 1,
+          "pendingToolCalls": 0,
+          "nativeIslandItems": 1,
+          "syntheticCalls": 188,
+          "nativeThinkingBlocks": 0,
+          "http": 200,
+          "sse": true,
+          "applied": true,
+          "reason": "archived"
+        }
+      ]
+    }
+  ],
+  "早期方案失败": [
+    "逐单元保留大量user消息时出现refusal",
+    "默认客户端参数下100段早期方案发生180秒超时",
+    "测试夹具一度存在项目路径编码问题，该用例不能作为上游故障证据"
+  ],
+  "未完成": [
+    "原始业务会话继续操作验收",
+    "188段历史媒体理解与真实工具结果回传",
+    "真实历史thinking签名回传稳定验收",
+    "所有refusal的具体原因定位",
+    "用户当前安装版本更新后的验收"
+  ]
+}
