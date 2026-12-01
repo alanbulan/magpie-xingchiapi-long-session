@@ -2,9 +2,9 @@
 
 仅处理实际供应商 **`xingchiapi`** 的 **OpenAI Responses / Anthropic Messages** 请求，与 CASA Gemini 插件独立。默认在完整输入达到 **95 个 assistant 连续段**时归档旧记录，使出站原生输出段维持在阈值以下。
 
-**0.3.0-beta.1 是 Anthropic 预览版，尚未通过完整稳定验收。** 增加独立适配器，处理 Claude Code / Claude Desktop 的完整 `messages`，保留当前工具调用与结果配对、当前 thinking/signature、图片、文档、工具发现和不透明状态；系统提示、工具定义、推理强度、输出上限和响应流不变。默认启用新的 Anthropic 处理，可用 `anthropicEnabled: false` 保持旧版行为。
+**0.3.0 正式版** 增加 Anthropic Messages 适配器，处理 Claude Code / Claude Desktop 的完整 `messages`，保留当前工具调用与结果配对、当前 thinking/signature、图片、文档、工具发现和不透明状态；系统提示、工具定义、推理强度、输出上限和响应流不变。默认启用 Anthropic 处理，可用 `anthropicEnabled: false` 关闭。
 
-本地 Node／Bun 各143项和同版 moejs 引擎9项通过；100 / 120 段候选路径的真实 Claude Code 工具调用与执行成功，但94段边界样本、188段媒体与工具闭环样本仍出现上游 `refusal`，早期方案也发生过超时。**不能据此声称截图中的工具禁用问题已经彻底解决。** 问题证据、全部结果和复验方法见 [Anthropic 长会话与工具诊断](docs/Anthropic长会话与工具诊断.md)。本轮没有替用户安装或修改正在使用的 MagPie。
+本地 Node／Bun 各143项和同版 moejs 引擎9项通过；100 / 120 段候选路径的真实 Claude Code 工具调用与执行成功，但94段边界样本、188段媒体与工具闭环样本仍收到上游 `refusal`，早期方案也发生过超时。**过滤原因没有定位，因此不能声称所有安全拒绝或工具问题已经解决。** 本版发布完整适配器及已验证修复，同时保留失败样本与复验方法，详见 [Anthropic 长会话与工具诊断](docs/Anthropic长会话与工具诊断.md)。
 
 **0.2.0 是对历史故障的统一重构。** 分类、依赖分析、容量规划、编码和配置各自分离；Goal、子代理、工具发现、图片结果及未知扩展不再各自触发整单旁路。完整测试方法和实际安装状态见 [整体审计与验收](docs/整体审计与验收.md)。旧版的成功与失败证据仍保留在 [历史验收记录](docs/验收记录.md)。
 
@@ -66,7 +66,7 @@ xingchiapi + responses/input 或 anthropic/messages 完整数组
 https://github.com/alanbulan/magpie-xingchiapi-long-session
 ```
 
-稳定版安装标识为 `github:alanbulan/magpie-xingchiapi-long-session`，main 保持 **0.2.0**。本次 **0.3.0-beta.1** 单独发布到预览分支／标签，不让正常更新自动接管 Anthropic；尚未合入稳定主分支。预览版需要按 GitHub 对应标签单独选择，不能把普通 main 更新当成已装预览。确认类型为中间件、入口为 `onProvider`。还需启用 MagPie 网关中间件功能。
+稳定版安装标识为 `github:alanbulan/magpie-xingchiapi-long-session`，稳定分支和 `v0.3.0` 正式 Release 包含 Anthropic 支持。确认插件类型为中间件、入口为 `onProvider`，并在 MagPie 中启用网关中间件功能。
 
 这是 **middleware-only** 包：没有 `main`／`exports`、Bun 常驻宿主、本地 HTTP 桥、第三方运行依赖或安装脚本。安装无需改供应商地址或模型设置；停用后不再变换请求，不会留下端口或端点恢复问题。
 

@@ -1,6 +1,6 @@
 {
   "name": "magpie-xingchiapi-long-session",
-  "version": "0.3.0-beta.1",
+  "version": "0.3.0",
   "description": "仅用于星辰供应商的 MagPie 长会话中间件：完整归档 Responses 与 Anthropic Messages 较早历史，保护当前工具链",
   "type": "module",
   "license": "MIT",

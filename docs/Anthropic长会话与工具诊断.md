@@ -12,7 +12,7 @@
 
 不在仓库保存会话 ID、正文、工具参数、签名、密钥或原始截图。
 
-## 0.3.0-beta.1 的适配范围
+## 0.3.0 正式版的适配范围
 
 `onProvider` 根据实际 `ctx.provider.id === 'xingchiapi'` 和入口 `ctx.protocol` 选择适配器。Responses 保持原算法；Anthropic 独立处理完整 `messages`。默认 `anthropicEnabled: true`，触发阈值沿用 `activateAtRuns: 95`。
 
@@ -74,7 +74,7 @@ npm run probe:anthropic -- --prepare --history 188 --media-check --turns 2 --eff
 
 ## 本次结果与未完成项
 
-完整脱敏结果见 [预览版实测](reports/anthropic-030-preview.json)。
+完整脱敏结果见 [预览阶段实测记录](reports/anthropic-030-preview.json)。该报告保留真实验收发生在预览代码阶段的事实；正式发布不把它改写成安装后验收。
 
 | 范围 | 结果 | 能证明什么 |
 | --- | --- | --- |
