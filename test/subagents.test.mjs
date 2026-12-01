@@ -68,7 +68,7 @@ test('子代理的网页搜索与工具发现记录保持原生，发现的工�
   assert.equal(analyzeInput(result.body.input).ok, true);
 });
 
-test('工具发现配对错误、缺字段、未知执行方式仍旁路且不改原请求', () => {
+test('工具发现配对错误、缺字段、未知执行方式保留相关原生依赖且不改原请求', () => {
   const [, call, output] = searchRecords();
   for (const bad of [
     [call, { ...output, call_id: 'wrong' }],
@@ -79,7 +79,10 @@ test('工具发现配对错误、缺字段、未知执行方式仍旁路且不�
     const body = subagentHistory(100);
     body.input.splice(40, 0, ...bad);
     const original = structuredClone(body);
-    assert.equal(prepareRequest(body).body, undefined);
+    const result = prepareRequest(body);
+    assert.ok(result.body);
+    for (const item of bad) assert.ok(result.body.input.includes(item));
+    assert.deepEqual(unpack(result.body.input), body.input);
     assert.deepEqual(body, original);
   }
 });
@@ -110,12 +113,13 @@ test('保护未闭合调用的完整输出段时，同段已完成并行调用�
   assert.deepEqual(unpack(result.body.input), body.input);
 });
 
-test('过多必须保留的原生搜索段无法安全降低时整请求不改，不能伪称归档成功', () => {
+test('大量已完成搜索可完整归档，不再永久累积输出段', () => {
   const body = toolHistory(100);
   for (let n = 0; n < 100; n++) body.input.splice(n * 3, 0, { ...searchRecords()[0], id: 'ws_' + n });
   const original = structuredClone(body);
   const result = prepareRequest(body);
-  assert.equal(result.body, undefined);
-  assert.equal(result.report.reason, 'cannot_reduce_safely');
+  assert.ok(result.report.applied);
+  assert.ok(result.report.afterRuns < 95);
+  assert.deepEqual(unpack(result.body.input), body.input);
   assert.deepEqual(body, original);
 });

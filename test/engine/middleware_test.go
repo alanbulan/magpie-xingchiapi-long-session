@@ -243,8 +243,8 @@ func TestMoejsAgentMessagesLargeHistory(t *testing.T) {
 	// 宿主提供 console，但引擎单测故意不注入：旁路警告也不能抛异常。
 	items = append([]any{map[string]any{"type": "future_item"}}, items...)
 	body, _ = json.Marshal(map[string]any{"input": items, "stream": true})
-	if bypass, _ := invoke(t, rt, hook, body, "xingchiapi"); bypass != nil {
-		t.Fatal("未知项必须保持原请求")
+	if changed, _ := invoke(t, rt, hook, body, "xingchiapi"); changed == nil {
+		t.Fatal("未知项应保留原生且其他历史仍归档")
 	}
 }
 
@@ -374,7 +374,30 @@ func TestMoejsMultimodalToolPairs(t *testing.T) {
 			}
 		}
 	}
-	if calls != 8 || images != 2 || len(pending) != 0 {
+	if calls != 6 || images != 0 || len(pending) != 0 {
 		t.Fatalf("原生工具链结果不符：%d/%d/%d", calls, images, len(pending))
+	}
+}
+
+func TestMoejsLargeFullHistory(t *testing.T) {
+	rt, hook := load(t)
+	body := history(100, strings.Repeat("字", 55000))
+	out, elapsed := invoke(t, rt, hook, body, "xingchiapi")
+	t.Logf("550万UTF-16字符、输入%d字节、输出%d字节，解析+钩子+编码：%v", len(body), len(out), elapsed)
+	if len(out) == 0 {
+		t.Fatal("大输入不得旁路")
+	}
+	var value struct{ Input []map[string]any }
+	if err := json.Unmarshal(out, &value); err != nil {
+		t.Fatal(err)
+	}
+	runs := 0
+	for _, item := range value.Input {
+		if item["role"] == "assistant" {
+			runs++
+		}
+	}
+	if runs != 6 {
+		t.Fatalf("大输入归档段数错误：%d", runs)
 	}
 }

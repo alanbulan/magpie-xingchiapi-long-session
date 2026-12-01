@@ -49,8 +49,8 @@ test('候选验收只有显式prepare才转换，仍保护父级未闭合调用�
     assert.ok(body.input.some(item => decodeArchive(item)));
     assert.ok(body.input.some(item => item.type === 'function_call' && item.call_id === 'call_parent_spawn'));
     for (const id of ['call_0', 'call_3']) {
-      assert.ok(body.input.some(item => item.type === 'function_call' && item.call_id === id));
-      assert.ok(body.input.some(item => item.type === 'function_call_output' && item.call_id === id && item.output[0].type === 'input_image'));
+      assert.ok(body.input.some(item => decodeArchive(item)?.some(row => row.call_id === id)));
+      assert.ok(body.input.some(item => item.content?.some?.(part => part.type === 'input_image')));
     }
     assert.ok(analyzeInput(body.input).runStarts.length < 95);
   }

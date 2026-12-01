@@ -4,11 +4,42 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
-    "activateAtRuns": { "type": "integer", "minimum": 2, "maximum": 99, "default": 95, "description": "有效历史达到此 assistant 连续段数时归档；不是累计 HTTP 请求数" },
-    "keepRecentRuns": { "type": "integer", "minimum": 1, "maximum": 32, "default": 1, "description": "每批归档后至少保留的原生连续段；必须小于 activateAtRuns，工具链跨界时可能更多" },
-    "maxInputItems": { "type": "integer", "minimum": 100, "maximum": 100000, "default": 20000 },
-    "maxInputCharacters": { "type": "integer", "minimum": 10000, "maximum": 4000000, "default": 2000000, "description": "原始或编码后的 input JSON 最大 UTF-16 长度，不是 token 数；超限保持原请求" },
-    "dryRun": { "type": "boolean", "default": false, "description": "只诊断，绝不改请求" },
-    "diagnostics": { "type": "boolean", "default": false, "description": "输出不含正文和标识符的逐请求计数诊断；关闭时，高轮数校验失败仍会警告" }
+    "activateAtRuns": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 99,
+      "default": 95,
+      "description": "有效历史达到此 assistant 连续段数时归档；不是累计 HTTP 请求数"
+    },
+    "keepRecentRuns": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 32,
+      "default": 1,
+      "description": "每批归档后至少保留的原生连续段；必须小于 activateAtRuns，工具链跨界时可能更多"
+    },
+    "maxInputItems": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 100000,
+      "default": 20000
+    },
+    "maxInputCharacters": {
+      "type": "integer",
+      "minimum": 10000,
+      "maximum": 32000000,
+      "default": 8000000,
+      "description": "原始或编码后的input JSON最大UTF-16长度，不是token数；超限不截断并报告容量风险"
+    },
+    "dryRun": {
+      "type": "boolean",
+      "default": false,
+      "description": "只诊断，绝不改请求"
+    },
+    "diagnostics": {
+      "type": "boolean",
+      "default": false,
+      "description": "输出不含正文和标识符的逐请求计数诊断；关闭时，高轮数校验失败仍会警告"
+    }
   }
 }

@@ -71,8 +71,7 @@ test('100 轮工具完整归档配对，原生后缀没有孤立结果', () => {
   assert.equal(result.report.afterRuns, expectedWindow(100));
   assert.deepEqual(unpack(result.body.input), body.input);
   assert.equal(analyzeInput(result.body.input).ok, true);
-  assert.equal(result.body.input[1].type, 'function_call');
-  assert.equal(result.body.input[1].arguments, body.input[result.report.nativeSuffixStart].arguments);
+  assert.deepEqual(result.body.input.slice(-result.report.nativeSuffixItems),body.input.slice(result.report.nativeSuffixStart));
 });
 
 test('Codex 多代理 agent_message 不应使达到阈值的完整历史静默旁路', () => {
@@ -105,7 +104,7 @@ test('多代理历史第二批归档、追加历史的固定前缀与幂等保�
   assert.equal(prepareRequest(a.body).report.reason, 'below_threshold');
 });
 
-test('非法或非文本子代理来信不猜测语义、不改写原始请求', () => {
+test('异常子代理来信保留原生岛，其他完整历史仍归档', () => {
   const valid = agentHistory(1).input.find(x => x.type === 'agent_message');
   for (const invalid of [
     { ...valid, author: null }, { ...valid, author: '  ' }, { ...valid, recipient: '' },
@@ -115,8 +114,10 @@ test('非法或非文本子代理来信不猜测语义、不改写原始请求',
     body.input.splice(10, 0, invalid);
     const before = structuredClone(body);
     const result = prepareRequest(body);
-    assert.equal(result.body, undefined);
-    assert.equal(result.report.reason, 'invalid_agent_message');
+    if (invalid.content?.[0]?.type === 'input_image') {
+      assert.ok(result.body.input.some(x=>x.content?.includes?.(invalid.content[0])));
+    } else assert.ok(result.body.input.includes(invalid));
+    assert.deepEqual(unpack(result.body.input), body.input);
     assert.deepEqual(body, before);
   }
 });
@@ -206,13 +207,14 @@ for (const [name, item, reason] of [
   ['缺少调用 ID', { type: 'function_call', name: 'echo', arguments: '{}' }, 'missing_call_id'],
   ['未配对结果', { type: 'function_call_output', call_id: 'missing', output: 'ok' }, 'unpaired_tool_result']
 ]) {
-  test(name + ' 不静默转成文本，整请求保持原样', () => {
+  test(name + ' 保留原生，不让单条记录阻断其他历史归档', () => {
     const body = textHistory(100);
     body.input.unshift(item);
     const before = structuredClone(body);
     const result = prepareRequest(body);
-    assert.equal(result.body, undefined);
-    assert.equal(result.report.reason, reason);
+    assert.ok(result.report.applied);
+    assert.ok(result.body.input.includes(item));
+    assert.deepEqual(unpack(result.body.input), body.input);
     assert.deepEqual(body, before);
   });
 }
@@ -224,7 +226,9 @@ test('重复调用 ID 和重复结果不猜配对', () => {
   ]) {
     const body = toolHistory(100);
     body.input.push(item);
-    assert.equal(prepareRequest(body).body, undefined);
+    const result = prepareRequest(body);
+    assert.ok(result.body.input.includes(item));
+    assert.deepEqual(unpack(result.body.input), body.input);
   }
 });
 
@@ -238,7 +242,9 @@ test('用户图像、文件及已有 compact 状态保持原生，不编码为�
   body.input.splice(20, 0, ...native);
   const result = prepareRequest(body);
   assert.equal(result.report.applied, true);
-  for (const item of native) assert.ok(result.body.input.includes(item));
+  assert.ok(result.body.input.includes(native[2]));
+  for (const item of native.slice(0,2)) for (const block of item.content.filter(x => x.type !== 'input_text'))
+    assert.ok(result.body.input.some(x => x.content?.includes?.(block)));
   assert.deepEqual(unpack(result.body.input), body.input);
 });
 
@@ -298,25 +304,24 @@ test('诊断只有计数和原因；dryRun 不修改请求', () => {
   assert.equal(JSON.stringify(ctx.state).includes('call_'), false);
 });
 
-test('高轮数遇早期未知项时默认警告，只输出诊断、不泄露原始字段', t => {
+test('高轮数遇早期未知项仍归档，诊断不泄露原始字段', t => {
   const warnings = [];
   t.mock.method(console, 'warn', text => warnings.push(text));
   const body = agentHistory(100);
   body.input.splice(1, 0, { type: 'private_unknown_type', secret: '私有正文以及凭据' });
   const original = structuredClone(body);
   const ctx = context();
-  assert.equal(onProvider(body, ctx), undefined);
+  assert.ok(onProvider(body, ctx));
   assert.deepEqual(body, original);
-  assert.equal(ctx.state.xingchiLongSession.beforeRuns, 100);
-  assert.equal(ctx.state.xingchiLongSession.countIsDiagnostic, true);
-  assert.equal(warnings.length, 1);
-  assert.match(warnings[0], /unsupported_item/);
-  for (const value of ['private_unknown_type', '私有正文', '/root', 'call_']) assert.equal(warnings[0].includes(value), false);
+  assert.equal(ctx.state.xingchiLongSession.beforeRuns, 101);
+  assert.equal(ctx.state.xingchiLongSession.issueCounts.unsupported_item, 1);
+  assert.equal(warnings.length, 0);
+  for (const value of ['private_unknown_type', '私有正文', '/root', 'call_']) assert.equal(JSON.stringify(ctx.state).includes(value), false);
   onProvider(body, context('casa'));
   onProvider(agentHistory(100), context());
   onProvider(agentHistory(1), context());
   onProvider(agentHistory(100), context('xingchiapi', 'responses', { dryRun: true }));
-  assert.equal(warnings.length, 1, '正常归档、低轮数、dryRun、其他供应商不发警告');
+  assert.equal(warnings.length, 0, '正常归档、低轮数、dryRun、其他供应商不发警告');
 });
 
 test('高轮数超字符预算时保留原文并警告，不因 console 缺失导致钩子失败', t => {

@@ -1,0 +1,755 @@
+{
+  "日期": "2026-12-01",
+  "版本": "0.2.0",
+  "本地测试": {
+    "Node": {
+      "通过": 109,
+      "失败": 0
+    },
+    "Bun": {
+      "通过": 109,
+      "失败": 0
+    },
+    "moejs": {
+      "通过": 7,
+      "失败": 0,
+      "版本": "v0.1.0",
+      "宿主对应版本": "0.1.5225",
+      "预算毫秒": 250,
+      "550万字符样本毫秒": 52.039084
+    }
+  },
+  "本地回放": {
+    "evidence": "本地客户端有效窗口只读重建，不是最终HTTP抓包",
+    "files": [
+      {
+        "label": 1,
+        "subagent": false,
+        "windows": 25,
+        "checkpoints": 39,
+        "highRiskReasons": {
+          "archived": 9
+        },
+        "maxCharacters": 5238042
+      },
+      {
+        "label": 2,
+        "subagent": false,
+        "windows": 3,
+        "checkpoints": 22,
+        "highRiskReasons": {
+          "archived": 17
+        },
+        "maxCharacters": 522989
+      },
+      {
+        "label": 3,
+        "subagent": false,
+        "windows": 4,
+        "checkpoints": 25,
+        "highRiskReasons": {
+          "archived": 18
+        },
+        "maxCharacters": 1517709
+      },
+      {
+        "label": 4,
+        "subagent": false,
+        "windows": 16,
+        "checkpoints": 79,
+        "highRiskReasons": {
+          "archived": 55
+        },
+        "maxCharacters": 2032202
+      },
+      {
+        "label": 5,
+        "subagent": false,
+        "windows": 5,
+        "checkpoints": 27,
+        "highRiskReasons": {
+          "archived": 18
+        },
+        "maxCharacters": 1221872
+      },
+      {
+        "label": 6,
+        "subagent": true,
+        "windows": 4,
+        "checkpoints": 19,
+        "highRiskReasons": {
+          "archived": 12
+        },
+        "maxCharacters": 1624298
+      },
+      {
+        "label": 7,
+        "subagent": true,
+        "windows": 4,
+        "checkpoints": 17,
+        "highRiskReasons": {
+          "archived": 10
+        },
+        "maxCharacters": 1597267
+      },
+      {
+        "label": 8,
+        "subagent": true,
+        "windows": 4,
+        "checkpoints": 13,
+        "highRiskReasons": {
+          "archived": 6
+        },
+        "maxCharacters": 1951485
+      },
+      {
+        "label": 9,
+        "subagent": true,
+        "windows": 4,
+        "checkpoints": 13,
+        "highRiskReasons": {
+          "archived": 6
+        },
+        "maxCharacters": 1581309
+      }
+    ],
+    "items": 19187,
+    "checkpoints": 254,
+    "highRisk": 151,
+    "reasons": {
+      "below_threshold": 103,
+      "archived": 151
+    },
+    "highRiskReasons": {
+      "archived": 151
+    },
+    "irreversible": 0,
+    "parseErrors": 0,
+    "maxCharacters": 5238042,
+    "maxAfterRuns": 22,
+    "passed": true
+  },
+  "对照014": {
+    "evidence": "本地客户端有效窗口只读重建，不是最终HTTP抓包",
+    "files": [
+      {
+        "label": 1,
+        "subagent": false,
+        "windows": 25,
+        "checkpoints": 39,
+        "highRiskReasons": {
+          "input_character_limit": 9
+        },
+        "maxCharacters": 5238042
+      },
+      {
+        "label": 2,
+        "subagent": false,
+        "windows": 3,
+        "checkpoints": 22,
+        "highRiskReasons": {
+          "archived": 17
+        },
+        "maxCharacters": 522989
+      },
+      {
+        "label": 3,
+        "subagent": false,
+        "windows": 4,
+        "checkpoints": 25,
+        "highRiskReasons": {
+          "archived": 18
+        },
+        "maxCharacters": 1517709
+      },
+      {
+        "label": 4,
+        "subagent": false,
+        "windows": 16,
+        "checkpoints": 79,
+        "highRiskReasons": {
+          "archived": 51,
+          "encoded_character_limit": 1,
+          "input_character_limit": 3
+        },
+        "maxCharacters": 2032202
+      },
+      {
+        "label": 5,
+        "subagent": false,
+        "windows": 5,
+        "checkpoints": 27,
+        "highRiskReasons": {
+          "archived": 18
+        },
+        "maxCharacters": 1221872
+      },
+      {
+        "label": 6,
+        "subagent": true,
+        "windows": 4,
+        "checkpoints": 19,
+        "highRiskReasons": {
+          "archived": 12
+        },
+        "maxCharacters": 1624298
+      },
+      {
+        "label": 7,
+        "subagent": true,
+        "windows": 4,
+        "checkpoints": 17,
+        "highRiskReasons": {
+          "archived": 10
+        },
+        "maxCharacters": 1597267
+      },
+      {
+        "label": 8,
+        "subagent": true,
+        "windows": 4,
+        "checkpoints": 13,
+        "highRiskReasons": {
+          "archived": 6
+        },
+        "maxCharacters": 1951485
+      },
+      {
+        "label": 9,
+        "subagent": true,
+        "windows": 4,
+        "checkpoints": 13,
+        "highRiskReasons": {
+          "archived": 6
+        },
+        "maxCharacters": 1581309
+      }
+    ],
+    "items": 19187,
+    "checkpoints": 254,
+    "highRisk": 151,
+    "reasons": {
+      "below_threshold": 78,
+      "input_character_limit": 33,
+      "unsupported_item": 4,
+      "archived": 138,
+      "encoded_character_limit": 1
+    },
+    "highRiskReasons": {
+      "input_character_limit": 12,
+      "archived": 138,
+      "encoded_character_limit": 1
+    },
+    "irreversible": 0,
+    "parseErrors": 0,
+    "maxCharacters": 5238042,
+    "maxAfterRuns": 24,
+    "passed": false
+  },
+  "候选真实请求": {
+    "packageVersion": "0.1.4",
+    "mode": "candidate_prepared",
+    "endpoint": "/backend-api/codex/responses",
+    "stream": true,
+    "systemToolExecutions": 0,
+    "rows": [
+      {
+        "name": "阈值94段含Goal与工具控制",
+        "clientSideArchive": true,
+        "inputCharacters": 16666,
+        "localSourceDiagnostic": {
+          "applied": false,
+          "reason": "below_threshold",
+          "beforeRuns": 94
+        },
+        "sse": true,
+        "completedEvents": 1,
+        "deltas": 9,
+        "firstDeltaMs": 1175,
+        "errorCode": null,
+        "http": 200,
+        "elapsedMs": 4487,
+        "contentCorrect": true,
+        "pass": true,
+        "usage": {
+          "input_tokens": 20043,
+          "input_tokens_details": {
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 20040
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 13,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 20056
+        }
+      },
+      {
+        "name": "阈值95段含Goal与工具控制",
+        "clientSideArchive": true,
+        "inputCharacters": 16839,
+        "localSourceDiagnostic": {
+          "applied": true,
+          "reason": "archived",
+          "beforeRuns": 95,
+          "afterRuns": 1,
+          "archivedItems": 188,
+          "archives": 94,
+          "archiveBatches": 1,
+          "nextCompactAtRuns": 95,
+          "archiveUnits": 94,
+          "earlyArchiveRuns": 0,
+          "nativeSuffixStart": 191,
+          "nativeSuffixItems": 3,
+          "pendingToolCalls": 0,
+          "protectedToolCalls": 0,
+          "nativeIslandItems": 3,
+          "contextToolOutputs": 1,
+          "multimodalToolOutputs": 0,
+          "preservedIssues": [],
+          "issueCounts": {},
+          "inputCharacters": 16839
+        },
+        "sse": true,
+        "completedEvents": 1,
+        "deltas": 9,
+        "firstDeltaMs": 629,
+        "errorCode": null,
+        "http": 200,
+        "elapsedMs": 3912,
+        "contentCorrect": true,
+        "pass": true,
+        "usage": {
+          "input_tokens": 30686,
+          "input_tokens_details": {
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 30683
+          },
+          "output_tokens": 13,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 30699
+        }
+      },
+      {
+        "name": "阈值96段含Goal与工具控制",
+        "clientSideArchive": true,
+        "inputCharacters": 17012,
+        "localSourceDiagnostic": {
+          "applied": true,
+          "reason": "archived",
+          "beforeRuns": 96,
+          "afterRuns": 2,
+          "archivedItems": 188,
+          "archives": 94,
+          "archiveBatches": 1,
+          "nextCompactAtRuns": 95,
+          "archiveUnits": 94,
+          "earlyArchiveRuns": 0,
+          "nativeSuffixStart": 191,
+          "nativeSuffixItems": 5,
+          "pendingToolCalls": 0,
+          "protectedToolCalls": 0,
+          "nativeIslandItems": 3,
+          "contextToolOutputs": 1,
+          "multimodalToolOutputs": 0,
+          "preservedIssues": [],
+          "issueCounts": {},
+          "inputCharacters": 17012
+        },
+        "sse": true,
+        "completedEvents": 1,
+        "deltas": 9,
+        "firstDeltaMs": 927,
+        "errorCode": null,
+        "http": 200,
+        "elapsedMs": 4562,
+        "contentCorrect": true,
+        "pass": true,
+        "usage": {
+          "input_tokens": 30704,
+          "input_tokens_details": {
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 30701
+          },
+          "output_tokens": 13,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 30717
+        }
+      },
+      {
+        "name": "阈值99段含Goal与工具控制",
+        "clientSideArchive": true,
+        "inputCharacters": 17531,
+        "localSourceDiagnostic": {
+          "applied": true,
+          "reason": "archived",
+          "beforeRuns": 99,
+          "afterRuns": 5,
+          "archivedItems": 188,
+          "archives": 94,
+          "archiveBatches": 1,
+          "nextCompactAtRuns": 95,
+          "archiveUnits": 94,
+          "earlyArchiveRuns": 0,
+          "nativeSuffixStart": 191,
+          "nativeSuffixItems": 11,
+          "pendingToolCalls": 0,
+          "protectedToolCalls": 0,
+          "nativeIslandItems": 3,
+          "contextToolOutputs": 1,
+          "multimodalToolOutputs": 0,
+          "preservedIssues": [],
+          "issueCounts": {},
+          "inputCharacters": 17531
+        },
+        "sse": true,
+        "completedEvents": 1,
+        "deltas": 9,
+        "firstDeltaMs": 1701,
+        "errorCode": null,
+        "http": 200,
+        "elapsedMs": 5026,
+        "contentCorrect": true,
+        "pass": true,
+        "usage": {
+          "input_tokens": 30758,
+          "input_tokens_details": {
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 30755
+          },
+          "output_tokens": 13,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 30771
+        }
+      },
+      {
+        "name": "阈值100段含Goal与工具控制",
+        "clientSideArchive": true,
+        "inputCharacters": 17704,
+        "localSourceDiagnostic": {
+          "applied": true,
+          "reason": "archived",
+          "beforeRuns": 100,
+          "afterRuns": 6,
+          "archivedItems": 188,
+          "archives": 94,
+          "archiveBatches": 1,
+          "nextCompactAtRuns": 95,
+          "archiveUnits": 94,
+          "earlyArchiveRuns": 0,
+          "nativeSuffixStart": 191,
+          "nativeSuffixItems": 13,
+          "pendingToolCalls": 0,
+          "protectedToolCalls": 0,
+          "nativeIslandItems": 3,
+          "contextToolOutputs": 1,
+          "multimodalToolOutputs": 0,
+          "preservedIssues": [],
+          "issueCounts": {},
+          "inputCharacters": 17704
+        },
+        "sse": true,
+        "completedEvents": 1,
+        "deltas": 9,
+        "firstDeltaMs": 963,
+        "errorCode": null,
+        "http": 200,
+        "elapsedMs": 4297,
+        "contentCorrect": true,
+        "pass": true,
+        "usage": {
+          "input_tokens": 30772,
+          "input_tokens_details": {
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 30769
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 13,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 30785
+        }
+      },
+      {
+        "name": "父级未闭合调用的下一批临界点",
+        "clientSideArchive": true,
+        "inputCharacters": 34438,
+        "localSourceDiagnostic": {
+          "applied": true,
+          "reason": "archived",
+          "beforeRuns": 188,
+          "afterRuns": 94,
+          "archivedItems": 189,
+          "archives": 94,
+          "archiveBatches": 1,
+          "nextCompactAtRuns": 95,
+          "archiveUnits": 95,
+          "earlyArchiveRuns": 1,
+          "nativeSuffixStart": 190,
+          "nativeSuffixItems": 187,
+          "pendingToolCalls": 1,
+          "protectedToolCalls": 1,
+          "nativeIslandItems": 1,
+          "contextToolOutputs": 0,
+          "multimodalToolOutputs": 0,
+          "preservedIssues": [],
+          "issueCounts": {},
+          "inputCharacters": 34438
+        },
+        "sse": true,
+        "completedEvents": 1,
+        "deltas": 8,
+        "firstDeltaMs": 1742,
+        "errorCode": null,
+        "http": 200,
+        "elapsedMs": 4771,
+        "contentCorrect": true,
+        "pass": true,
+        "usage": {
+          "input_tokens": 38631,
+          "input_tokens_details": {
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 38628
+          },
+          "output_tokens": 12,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 38643
+        }
+      },
+      {
+        "name": "100轮均有图片且识别最早图片",
+        "clientSideArchive": true,
+        "inputCharacters": 37874,
+        "localSourceDiagnostic": {
+          "applied": true,
+          "reason": "archived",
+          "beforeRuns": 100,
+          "afterRuns": 6,
+          "archivedItems": 189,
+          "archives": 94,
+          "archiveBatches": 1,
+          "nextCompactAtRuns": 95,
+          "archiveUnits": 94,
+          "earlyArchiveRuns": 0,
+          "nativeSuffixStart": 189,
+          "nativeSuffixItems": 13,
+          "pendingToolCalls": 0,
+          "protectedToolCalls": 0,
+          "nativeIslandItems": 0,
+          "contextToolOutputs": 0,
+          "multimodalToolOutputs": 100,
+          "preservedIssues": [],
+          "issueCounts": {},
+          "inputCharacters": 37874
+        },
+        "sse": true,
+        "completedEvents": 1,
+        "deltas": 1,
+        "firstDeltaMs": 8720,
+        "errorCode": null,
+        "http": 200,
+        "elapsedMs": 12738,
+        "contentCorrect": true,
+        "pass": true,
+        "usage": {
+          "input_tokens": 38310,
+          "input_tokens_details": {
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 38307
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 5,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 38315
+        }
+      },
+      {
+        "name": "约550万字符实际宿主往返",
+        "clientSideArchive": true,
+        "inputCharacters": 5467433,
+        "localSourceDiagnostic": {
+          "applied": true,
+          "reason": "archived",
+          "beforeRuns": 100,
+          "afterRuns": 6,
+          "archivedItems": 188,
+          "archives": 94,
+          "archiveBatches": 1,
+          "nextCompactAtRuns": 95,
+          "archiveUnits": 94,
+          "earlyArchiveRuns": 0,
+          "nativeSuffixStart": 189,
+          "nativeSuffixItems": 13,
+          "pendingToolCalls": 0,
+          "protectedToolCalls": 0,
+          "nativeIslandItems": 1,
+          "contextToolOutputs": 0,
+          "multimodalToolOutputs": 0,
+          "preservedIssues": [],
+          "issueCounts": {},
+          "inputCharacters": 5467433
+        },
+        "sse": true,
+        "completedEvents": 1,
+        "deltas": 9,
+        "firstDeltaMs": 17082,
+        "errorCode": null,
+        "http": 200,
+        "elapsedMs": 20457,
+        "contentCorrect": true,
+        "pass": true,
+        "usage": {
+          "input_tokens": 73453,
+          "input_tokens_details": {
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 73450
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 13,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 73466
+        }
+      },
+      {
+        "name": "工具必填参数完整性",
+        "clientSideArchive": true,
+        "inputCharacters": 18202,
+        "localSourceDiagnostic": {
+          "applied": true,
+          "reason": "archived",
+          "beforeRuns": 100,
+          "afterRuns": 6,
+          "archivedItems": 189,
+          "archives": 94,
+          "archiveBatches": 1,
+          "nextCompactAtRuns": 95,
+          "archiveUnits": 94,
+          "earlyArchiveRuns": 0,
+          "nativeSuffixStart": 189,
+          "nativeSuffixItems": 13,
+          "pendingToolCalls": 0,
+          "protectedToolCalls": 0,
+          "nativeIslandItems": 0,
+          "contextToolOutputs": 0,
+          "multimodalToolOutputs": 0,
+          "preservedIssues": [],
+          "issueCounts": {},
+          "inputCharacters": 18202
+        },
+        "sse": true,
+        "completedEvents": 1,
+        "deltas": 30,
+        "firstDeltaMs": 7064,
+        "errorCode": null,
+        "http": 200,
+        "elapsedMs": 10105,
+        "contentCorrect": true,
+        "pass": true,
+        "usage": {
+          "input_tokens": 31994,
+          "input_tokens_details": {
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 31878
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 49,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 32043
+        }
+      },
+      {
+        "name": "完整响应和工具结果回传",
+        "clientSideArchive": true,
+        "inputCharacters": 18837,
+        "localSourceDiagnostic": {
+          "applied": true,
+          "reason": "archived",
+          "beforeRuns": 101,
+          "afterRuns": 7,
+          "archivedItems": 189,
+          "archives": 94,
+          "archiveBatches": 1,
+          "nextCompactAtRuns": 95,
+          "archiveUnits": 94,
+          "earlyArchiveRuns": 0,
+          "nativeSuffixStart": 189,
+          "nativeSuffixItems": 17,
+          "pendingToolCalls": 0,
+          "protectedToolCalls": 0,
+          "nativeIslandItems": 0,
+          "contextToolOutputs": 0,
+          "multimodalToolOutputs": 0,
+          "preservedIssues": [],
+          "issueCounts": {},
+          "inputCharacters": 18837
+        },
+        "sse": true,
+        "completedEvents": 1,
+        "deltas": 7,
+        "firstDeltaMs": 2168,
+        "errorCode": null,
+        "http": 200,
+        "elapsedMs": 5451,
+        "contentCorrect": true,
+        "pass": true,
+        "usage": {
+          "input_tokens": 31663,
+          "input_tokens_details": {
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 31660
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 11,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 31674
+        }
+      }
+    ],
+    "passed": true
+  },
+  "安装后验收": {
+    "status": "待通过GitHub前端更新，尚未验收"
+  }
+}

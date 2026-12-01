@@ -5,7 +5,7 @@ export function onProvider(body, ctx) {
   if (ctx?.provider?.id !== PROVIDER_ID || ctx.protocol !== 'responses') return;
   const result = prepareRequest(body, ctx.options);
   if (ctx.state) ctx.state.xingchiLongSession = result.report;
-  if (ctx.options?.diagnostics === true) {
+  if (ctx.options?.diagnostics === true && typeof console !== 'undefined' && typeof console.log === 'function') {
     // 不输出请求、正文、参数、会话 ID 或密钥。
     console.log('星辰长会话 ' + JSON.stringify(result.report));
   } else if (!result.report.applied && result.report.reason !== 'dry_run' &&

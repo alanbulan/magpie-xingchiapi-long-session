@@ -72,7 +72,7 @@ test('上下文输出不能冒充另一个真实工具调用的结果或清空�
   assert.deepEqual(unpack(result.body.input), body.input);
 });
 
-test('缺少调用ID的普通工具结果和不完整命名上下文仍严格旁路', () => {
+test('缺少调用ID的普通工具结果和不完整命名上下文仍保留原生且不伪造ID', () => {
   const original = contextOutput();
   for (const bad of [
     { type: 'function_call_output', output: 'bad' },
@@ -82,7 +82,9 @@ test('缺少调用ID的普通工具结果和不完整命名上下文仍严格旁
   ]) {
     const body = textHistory(100);
     body.input.splice(1, 0, bad);
-    assert.equal(prepareRequest(body).body, undefined);
+    const result = prepareRequest(body);
+    assert.ok(result.body.input.includes(bad));
+    assert.deepEqual(unpack(result.body.input), body.input);
   }
 });
 
@@ -96,7 +98,9 @@ test('命名上下文支持原始文本块及扩展字段，不猜测非文本�
   assert.deepEqual(unpack(result.body.input), body.input);
   for (const output of [null, {}, [{ type: 'input_image', image_url: 'synthetic' }]]) {
     const bad = { ...body, input: [ ...body.input.slice(0, 1), { ...contextOutput(), output }, ...body.input.slice(2) ] };
-    assert.equal(prepareRequest(bad).body, undefined);
+    const out = prepareRequest(bad);
+    assert.ok(out.body.input.includes(bad.input[1]));
+    assert.deepEqual(unpack(out.body.input), bad.input);
   }
 });
 

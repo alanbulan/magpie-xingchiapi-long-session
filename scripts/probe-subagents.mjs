@@ -70,7 +70,7 @@ export async function probeSubagents({ baseUrl, apiKey, model = 'gpt-6.1-sol', u
     try {
       const response = await fetchImpl(url, {
         method: 'POST', redirect: 'error', signal: AbortSignal.timeout(timeoutMs),
-        headers: { authorization: 'Bearer ' + apiKey, 'content-type': 'application/json', 'user-agent': userAgent || 'magpie-xingchiapi-subagents-test/0.1.4' },
+        headers: { authorization: 'Bearer ' + apiKey, 'content-type': 'application/json', 'user-agent': userAgent || 'magpie-xingchiapi-subagents-test/0.2.0' },
         body: JSON.stringify({ ...body, model })
       });
       row.http = response.status;
