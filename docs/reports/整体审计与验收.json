@@ -750,6 +750,779 @@
     "passed": true
   },
   "安装后验收": {
-    "status": "待通过GitHub前端更新，尚未验收"
+    "status": "已通过GitHub前端更新至0.2.0并保持启用",
+    "功能提交": "0322536cdd5793a5f8701fc6452be2b04e202170",
+    "宿主版本": "0.1.5225",
+    "实际请求": {
+      "packageVersion": "0.2.0",
+      "mode": "installed_raw",
+      "endpoint": "/backend-api/codex/responses",
+      "stream": true,
+      "systemToolExecutions": 0,
+      "rows": [
+        {
+          "name": "阈值94段含Goal与工具控制",
+          "clientSideArchive": false,
+          "inputCharacters": 16666,
+          "localSourceDiagnostic": {
+            "applied": false,
+            "reason": "below_threshold",
+            "beforeRuns": 94
+          },
+          "sse": true,
+          "completedEvents": 1,
+          "deltas": 9,
+          "firstDeltaMs": 2041,
+          "errorCode": null,
+          "http": 200,
+          "elapsedMs": 5530,
+          "contentCorrect": true,
+          "pass": true,
+          "usage": {
+            "input_tokens": 20046,
+            "input_tokens_details": {
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 20043
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 13,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 20059
+          }
+        },
+        {
+          "name": "阈值95段含Goal与工具控制",
+          "clientSideArchive": false,
+          "inputCharacters": 16839,
+          "localSourceDiagnostic": {
+            "applied": true,
+            "reason": "archived",
+            "beforeRuns": 95,
+            "afterRuns": 1,
+            "archivedItems": 188,
+            "archives": 94,
+            "archiveBatches": 1,
+            "nextCompactAtRuns": 95,
+            "archiveUnits": 94,
+            "earlyArchiveRuns": 0,
+            "nativeSuffixStart": 191,
+            "nativeSuffixItems": 3,
+            "pendingToolCalls": 0,
+            "protectedToolCalls": 0,
+            "nativeIslandItems": 3,
+            "contextToolOutputs": 1,
+            "multimodalToolOutputs": 0,
+            "preservedIssues": [],
+            "issueCounts": {},
+            "inputCharacters": 16839
+          },
+          "sse": true,
+          "completedEvents": 1,
+          "deltas": 9,
+          "firstDeltaMs": 1295,
+          "errorCode": null,
+          "http": 200,
+          "elapsedMs": 4600,
+          "contentCorrect": true,
+          "pass": true,
+          "usage": {
+            "input_tokens": 30686,
+            "input_tokens_details": {
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 12378
+              },
+              "cached_tokens": 18305
+            },
+            "output_tokens": 13,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 30699
+          }
+        },
+        {
+          "name": "阈值96段含Goal与工具控制",
+          "clientSideArchive": false,
+          "inputCharacters": 17012,
+          "localSourceDiagnostic": {
+            "applied": true,
+            "reason": "archived",
+            "beforeRuns": 96,
+            "afterRuns": 2,
+            "archivedItems": 188,
+            "archives": 94,
+            "archiveBatches": 1,
+            "nextCompactAtRuns": 95,
+            "archiveUnits": 94,
+            "earlyArchiveRuns": 0,
+            "nativeSuffixStart": 191,
+            "nativeSuffixItems": 5,
+            "pendingToolCalls": 0,
+            "protectedToolCalls": 0,
+            "nativeIslandItems": 3,
+            "contextToolOutputs": 1,
+            "multimodalToolOutputs": 0,
+            "preservedIssues": [],
+            "issueCounts": {},
+            "inputCharacters": 17012
+          },
+          "sse": true,
+          "completedEvents": 1,
+          "deltas": 9,
+          "firstDeltaMs": 1149,
+          "errorCode": null,
+          "http": 200,
+          "elapsedMs": 4746,
+          "contentCorrect": true,
+          "pass": true,
+          "usage": {
+            "input_tokens": 30704,
+            "input_tokens_details": {
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 12396
+              },
+              "cached_tokens": 18305
+            },
+            "output_tokens": 13,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 30717
+          }
+        },
+        {
+          "name": "阈值99段含Goal与工具控制",
+          "clientSideArchive": false,
+          "inputCharacters": 17531,
+          "localSourceDiagnostic": {
+            "applied": true,
+            "reason": "archived",
+            "beforeRuns": 99,
+            "afterRuns": 5,
+            "archivedItems": 188,
+            "archives": 94,
+            "archiveBatches": 1,
+            "nextCompactAtRuns": 95,
+            "archiveUnits": 94,
+            "earlyArchiveRuns": 0,
+            "nativeSuffixStart": 191,
+            "nativeSuffixItems": 11,
+            "pendingToolCalls": 0,
+            "protectedToolCalls": 0,
+            "nativeIslandItems": 3,
+            "contextToolOutputs": 1,
+            "multimodalToolOutputs": 0,
+            "preservedIssues": [],
+            "issueCounts": {},
+            "inputCharacters": 17531
+          },
+          "sse": true,
+          "completedEvents": 1,
+          "deltas": 9,
+          "firstDeltaMs": 1129,
+          "errorCode": null,
+          "http": 200,
+          "elapsedMs": 4397,
+          "contentCorrect": true,
+          "pass": true,
+          "usage": {
+            "input_tokens": 30758,
+            "input_tokens_details": {
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 12450
+              },
+              "cached_tokens": 18305
+            },
+            "output_tokens": 13,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 30771
+          }
+        },
+        {
+          "name": "阈值100段含Goal与工具控制",
+          "clientSideArchive": false,
+          "inputCharacters": 17704,
+          "localSourceDiagnostic": {
+            "applied": true,
+            "reason": "archived",
+            "beforeRuns": 100,
+            "afterRuns": 6,
+            "archivedItems": 188,
+            "archives": 94,
+            "archiveBatches": 1,
+            "nextCompactAtRuns": 95,
+            "archiveUnits": 94,
+            "earlyArchiveRuns": 0,
+            "nativeSuffixStart": 191,
+            "nativeSuffixItems": 13,
+            "pendingToolCalls": 0,
+            "protectedToolCalls": 0,
+            "nativeIslandItems": 3,
+            "contextToolOutputs": 1,
+            "multimodalToolOutputs": 0,
+            "preservedIssues": [],
+            "issueCounts": {},
+            "inputCharacters": 17704
+          },
+          "sse": true,
+          "completedEvents": 1,
+          "deltas": 9,
+          "firstDeltaMs": 2757,
+          "errorCode": null,
+          "http": 200,
+          "elapsedMs": 6764,
+          "contentCorrect": true,
+          "pass": true,
+          "usage": {
+            "input_tokens": 30776,
+            "input_tokens_details": {
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 12468
+              },
+              "cached_tokens": 18305
+            },
+            "output_tokens": 13,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 30789
+          }
+        },
+        {
+          "name": "父级未闭合调用的下一批临界点",
+          "clientSideArchive": false,
+          "inputCharacters": 34438,
+          "localSourceDiagnostic": {
+            "applied": true,
+            "reason": "archived",
+            "beforeRuns": 188,
+            "afterRuns": 94,
+            "archivedItems": 189,
+            "archives": 94,
+            "archiveBatches": 1,
+            "nextCompactAtRuns": 95,
+            "archiveUnits": 95,
+            "earlyArchiveRuns": 1,
+            "nativeSuffixStart": 190,
+            "nativeSuffixItems": 187,
+            "pendingToolCalls": 1,
+            "protectedToolCalls": 1,
+            "nativeIslandItems": 1,
+            "contextToolOutputs": 0,
+            "multimodalToolOutputs": 0,
+            "preservedIssues": [],
+            "issueCounts": {},
+            "inputCharacters": 34438
+          },
+          "sse": true,
+          "completedEvents": 1,
+          "deltas": 8,
+          "firstDeltaMs": 1841,
+          "errorCode": null,
+          "http": 200,
+          "elapsedMs": 5642,
+          "contentCorrect": true,
+          "pass": true,
+          "usage": {
+            "input_tokens": 38631,
+            "input_tokens_details": {
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 38628
+            },
+            "output_tokens": 12,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 38643
+          }
+        },
+        {
+          "name": "100轮均有图片且识别最早图片",
+          "clientSideArchive": false,
+          "inputCharacters": 37874,
+          "localSourceDiagnostic": {
+            "applied": true,
+            "reason": "archived",
+            "beforeRuns": 100,
+            "afterRuns": 6,
+            "archivedItems": 189,
+            "archives": 94,
+            "archiveBatches": 1,
+            "nextCompactAtRuns": 95,
+            "archiveUnits": 94,
+            "earlyArchiveRuns": 0,
+            "nativeSuffixStart": 189,
+            "nativeSuffixItems": 13,
+            "pendingToolCalls": 0,
+            "protectedToolCalls": 0,
+            "nativeIslandItems": 0,
+            "contextToolOutputs": 0,
+            "multimodalToolOutputs": 100,
+            "preservedIssues": [],
+            "issueCounts": {},
+            "inputCharacters": 37874
+          },
+          "sse": true,
+          "completedEvents": 1,
+          "deltas": 1,
+          "firstDeltaMs": 6281,
+          "errorCode": null,
+          "http": 200,
+          "elapsedMs": 10045,
+          "contentCorrect": true,
+          "pass": true,
+          "usage": {
+            "input_tokens": 38310,
+            "input_tokens_details": {
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 38307
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 5,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 38315
+          }
+        },
+        {
+          "name": "约550万字符实际宿主往返",
+          "clientSideArchive": false,
+          "inputCharacters": 5467433,
+          "localSourceDiagnostic": {
+            "applied": true,
+            "reason": "archived",
+            "beforeRuns": 100,
+            "afterRuns": 6,
+            "archivedItems": 188,
+            "archives": 94,
+            "archiveBatches": 1,
+            "nextCompactAtRuns": 95,
+            "archiveUnits": 94,
+            "earlyArchiveRuns": 0,
+            "nativeSuffixStart": 189,
+            "nativeSuffixItems": 13,
+            "pendingToolCalls": 0,
+            "protectedToolCalls": 0,
+            "nativeIslandItems": 1,
+            "contextToolOutputs": 0,
+            "multimodalToolOutputs": 0,
+            "preservedIssues": [],
+            "issueCounts": {},
+            "inputCharacters": 5467433
+          },
+          "sse": true,
+          "completedEvents": 1,
+          "deltas": 9,
+          "firstDeltaMs": 6306,
+          "errorCode": null,
+          "http": 200,
+          "elapsedMs": 10524,
+          "contentCorrect": true,
+          "pass": true,
+          "usage": {
+            "input_tokens": 73453,
+            "input_tokens_details": {
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 73450
+            },
+            "output_tokens": 13,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 73466
+          }
+        },
+        {
+          "name": "工具必填参数完整性",
+          "clientSideArchive": false,
+          "inputCharacters": 18202,
+          "localSourceDiagnostic": {
+            "applied": true,
+            "reason": "archived",
+            "beforeRuns": 100,
+            "afterRuns": 6,
+            "archivedItems": 189,
+            "archives": 94,
+            "archiveBatches": 1,
+            "nextCompactAtRuns": 95,
+            "archiveUnits": 94,
+            "earlyArchiveRuns": 0,
+            "nativeSuffixStart": 189,
+            "nativeSuffixItems": 13,
+            "pendingToolCalls": 0,
+            "protectedToolCalls": 0,
+            "nativeIslandItems": 0,
+            "contextToolOutputs": 0,
+            "multimodalToolOutputs": 0,
+            "preservedIssues": [],
+            "issueCounts": {},
+            "inputCharacters": 18202
+          },
+          "sse": true,
+          "completedEvents": 1,
+          "deltas": 30,
+          "firstDeltaMs": 2598,
+          "errorCode": null,
+          "http": 200,
+          "elapsedMs": 6867,
+          "contentCorrect": true,
+          "pass": true,
+          "usage": {
+            "input_tokens": 31994,
+            "input_tokens_details": {
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 31878
+            },
+            "output_tokens": 49,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 32043
+          }
+        },
+        {
+          "name": "完整响应和工具结果回传",
+          "clientSideArchive": false,
+          "inputCharacters": 18837,
+          "localSourceDiagnostic": {
+            "applied": true,
+            "reason": "archived",
+            "beforeRuns": 101,
+            "afterRuns": 7,
+            "archivedItems": 189,
+            "archives": 94,
+            "archiveBatches": 1,
+            "nextCompactAtRuns": 95,
+            "archiveUnits": 94,
+            "earlyArchiveRuns": 0,
+            "nativeSuffixStart": 189,
+            "nativeSuffixItems": 17,
+            "pendingToolCalls": 0,
+            "protectedToolCalls": 0,
+            "nativeIslandItems": 0,
+            "contextToolOutputs": 0,
+            "multimodalToolOutputs": 0,
+            "preservedIssues": [],
+            "issueCounts": {},
+            "inputCharacters": 18837
+          },
+          "sse": true,
+          "completedEvents": 1,
+          "deltas": 7,
+          "firstDeltaMs": 6611,
+          "errorCode": null,
+          "http": 200,
+          "elapsedMs": 10537,
+          "contentCorrect": true,
+          "pass": true,
+          "usage": {
+            "input_tokens": 31663,
+            "input_tokens_details": {
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 31660
+            },
+            "output_tokens": 11,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 31674
+          }
+        }
+      ],
+      "passed": true
+    },
+    "子代理分支": {
+      "packageVersion": "0.2.0",
+      "mode": "installed_raw",
+      "stream": true,
+      "systemToolExecutions": 0,
+      "rows": [
+        {
+          "case": "子代理A完整100段含父级未闭合调用",
+          "inputItems": 307,
+          "clientSideArchive": false,
+          "http": 200,
+          "code": null,
+          "completedEvents": 1,
+          "deltas": 8,
+          "text": "XINGCHI_CHILD_A_6149",
+          "usage": {
+            "input_tokens": 23352,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 12,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 23364
+          },
+          "returnedReasoningItems": 0,
+          "contentCorrect": true,
+          "pass": true,
+          "elapsedMs": 8301
+        },
+        {
+          "case": "子代理B完整189段含父级未闭合调用",
+          "inputItems": 574,
+          "clientSideArchive": false,
+          "http": 200,
+          "code": null,
+          "completedEvents": 1,
+          "deltas": 8,
+          "text": "XINGCHI_CHILD_B_7823",
+          "usage": {
+            "input_tokens": 41694,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 12,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 41706
+          },
+          "returnedReasoningItems": 0,
+          "contentCorrect": true,
+          "pass": true,
+          "elapsedMs": 7790
+        },
+        {
+          "case": "切回子代理A继续，不能串入B的状态",
+          "inputItems": 309,
+          "clientSideArchive": false,
+          "http": 200,
+          "code": null,
+          "completedEvents": 1,
+          "deltas": 8,
+          "text": "XINGCHI_CHILD_A_6149",
+          "usage": {
+            "input_tokens": 23378,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 12,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 23390
+          },
+          "returnedReasoningItems": 0,
+          "contentCorrect": true,
+          "pass": true,
+          "elapsedMs": 7482
+        },
+        {
+          "case": "子代理A独立工具调用",
+          "inputItems": 307,
+          "clientSideArchive": false,
+          "http": 200,
+          "code": null,
+          "completedEvents": 1,
+          "deltas": 23,
+          "text": "我将按指定值执行合成验收。",
+          "usage": {
+            "input_tokens": 23366,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 42,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 23408
+          },
+          "returnedReasoningItems": 0,
+          "contentCorrect": true,
+          "pass": true,
+          "elapsedMs": 5658
+        },
+        {
+          "case": "子代理B独立工具调用",
+          "inputItems": 574,
+          "clientSideArchive": false,
+          "http": 200,
+          "code": null,
+          "completedEvents": 1,
+          "deltas": 12,
+          "text": "",
+          "usage": {
+            "input_tokens": 41708,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 24,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 41732
+          },
+          "returnedReasoningItems": 0,
+          "contentCorrect": true,
+          "pass": true,
+          "elapsedMs": 6836
+        },
+        {
+          "case": "子代理A完整输出与工具结果回传",
+          "inputItems": 311,
+          "clientSideArchive": false,
+          "http": 200,
+          "code": null,
+          "completedEvents": 1,
+          "deltas": 8,
+          "text": "XINGCHI_CHILD_A_6149",
+          "usage": {
+            "input_tokens": 23440,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 12,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 23452
+          },
+          "returnedReasoningItems": 0,
+          "contentCorrect": true,
+          "pass": true,
+          "elapsedMs": 6702
+        },
+        {
+          "case": "子代理B完整输出与工具结果回传",
+          "inputItems": 577,
+          "clientSideArchive": false,
+          "http": 200,
+          "code": null,
+          "completedEvents": 1,
+          "deltas": 8,
+          "text": "XINGCHI_CHILD_B_7823",
+          "usage": {
+            "input_tokens": 41764,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 12,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 41776
+          },
+          "returnedReasoningItems": 0,
+          "contentCorrect": true,
+          "pass": true,
+          "elapsedMs": 7119
+        }
+      ],
+      "passed": true
+    },
+    "安装完整性": {
+      "version": "0.2.0",
+      "enabled": true,
+      "configurationBytesUnchanged": {
+        "providers": true,
+        "settings": true,
+        "plugins": true,
+        "gateway": true
+      },
+      "installedFilesMatch": {
+        "xingchiapi.middleware.mjs": true,
+        "config.schema.json": true,
+        "lib/long-session.mjs": true,
+        "lib/archive.mjs": true,
+        "lib/options.mjs": true,
+        "lib/items.mjs": true,
+        "lib/content.mjs": true,
+        "lib/analysis.mjs": true
+      },
+      "sha256": {
+        "xingchiapi.middleware.mjs": "eb48e269271150013a0c0adc8b6bf10dd32f6a86d8459698c275db24d03045c9",
+        "config.schema.json": "f503e6189b7dd9ac8e81f54cabe6612116be0bc7c71b7529c4fafddd4ccb8e95",
+        "lib/long-session.mjs": "2dbadf1ca251f6867cce84ce79cf6fcf91b90257d86b8dc112b9be99facf7758",
+        "lib/archive.mjs": "4f60b33936573acbe49a7e3209e4e70b8432c18b0968bfcde932793bc629df5e",
+        "lib/options.mjs": "fdb199896a9402b646c2184569d72cac57108a02d261c7dc4ede22c3cf589f5f",
+        "lib/items.mjs": "059e6d7278dfe4941d7af5d3898129dce7cc318a53f587f5b6e1dce732c00942",
+        "lib/content.mjs": "476dce0152475c47fdb4269bfcca83047926b3b28e6e9022141c3476b2e41100",
+        "lib/analysis.mjs": "4671b4683c9c50c76a8469412b194551267cbd74c7d7bf5bcc38d3b31c372ab1"
+      }
+    }
+  },
+  "GitHubCI": {
+    "runId": 46550939554,
+    "结论": "success",
+    "jobs": [
+      "Node24",
+      "Node26",
+      "Bun1.4.5",
+      "moejs v0.1.0"
+    ]
+  },
+  "本轮付费合成请求": {
+    "总数": 36,
+    "最终验收通过": 27,
+    "定位对照通过": 7,
+    "夹具附加字段相关失败": 2,
+    "系统工具执行": 0,
+    "业务Goal执行": 0,
+    "说明": "27=候选10+安装后10+子代理7；其余9为首次夹具及定位对照，不删除失败记录。没有线上加密reasoning返回，不声称其在线回传已经验收。"
   }
 }
