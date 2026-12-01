@@ -42,9 +42,11 @@ test('只匹配实际供应商，不受客户端模型前缀和别名影响', ()
   assert.equal(onProvider(body, { protocol: 'responses' }), undefined);
 });
 
-for (const protocol of ['chat', 'anthropic', 'gemini', '', undefined]) {
+for (const protocol of ['chat', 'gemini', '', undefined]) {
   test('不改 ' + protocol + ' 协议', () => assert.equal(onProvider(textHistory(100), { ...context(), protocol }), undefined));
 }
+
+test('Anthropic 不把 Responses 形状误当作 Messages 请求', () => assert.equal(onProvider(textHistory(100), { ...context(), protocol: 'anthropic' }), undefined));
 
 test('输入字符串、服务端续接和非目标请求原样旁路', () => {
   for (const body of [{ input: '你好' }, { ...textHistory(100), previous_response_id: 'resp_x' }, { ...textHistory(100), conversation: { id: 'c_x' } }]) {

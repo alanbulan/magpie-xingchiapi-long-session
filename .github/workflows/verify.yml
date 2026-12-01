@@ -24,6 +24,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run pack:check
+      - run: python3 -c "import ast,pathlib;ast.parse(pathlib.Path('scripts/probe-anthropic-native.py').read_text())"
       - run: git diff --exit-code
   bun:
     name: Bun 兼容性

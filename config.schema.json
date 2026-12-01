@@ -4,6 +4,11 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
+    "anthropicEnabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "对星辰 Anthropic Messages 完整 messages 启用同阈值历史归档；不改工具选择、拒绝状态或安全提示"
+    },
     "activateAtRuns": {
       "type": "integer",
       "minimum": 2,
@@ -29,7 +34,7 @@
       "minimum": 10000,
       "maximum": 32000000,
       "default": 8000000,
-      "description": "原始或编码后的input JSON最大UTF-16长度，不是token数；超限不截断并报告容量风险"
+      "description": "原始或编码后的input/messages JSON最大UTF-16长度，不是token数；超限不截断并报告容量风险"
     },
     "dryRun": {
       "type": "boolean",
