@@ -31,7 +31,7 @@ const protocols = [
 
 for (const spec of protocols) {
   const { protocol, key, history, decode, analyze } = spec;
-  for (const provider of ['xingchiapi', 'omini']) for (const n of [94, 95, 100, 189]) {
+  for (const provider of ['xingchiapi', 'omini', 'chatflow']) for (const n of [94, 95, 100, 189]) {
     test(provider + ' / ' + protocol + '：' + n + ' 段按实际供应商保护，其他字段和原始历史不变', () => {
       const body = history(n), original = structuredClone(body), ctx = context(provider, protocol);
       body.model = original.model = '另一家厂商的路由别名';
@@ -51,25 +51,27 @@ for (const spec of protocols) {
     });
   }
 
-  test(protocol + '：只允许两个精确供应商 ID，模型别名不能使其他厂商误命中', () => {
-    for (const id of ['casa', 'openai', 'anthropic', 'omini2', 'omni', 'Omini', 'xingchiapi2', '', null, undefined]) {
-      const body = history(100), before = structuredClone(body), ctx = context(id, protocol);
-      body.model = before.model = 'omini/gpt-6-astra';
-      assert.equal(onProvider(body, ctx), undefined);
-      assert.deepEqual(body, before);
-      assert.deepEqual(ctx.state, {});
+  test(protocol + '：只允许三个精确供应商 ID，模型别名不能使其他厂商误命中', () => {
+    for (const id of ['casa', 'openai', 'anthropic', 'omini2', 'omni', 'Omini', 'chatflow2', 'Chatflow', 'xingchiapi2', '', null, undefined]) {
+      for (const model of ['omini/gpt-6-astra', 'chatflow/gpt-6-astra']) {
+        const body = history(100), before = structuredClone(body), ctx = context(id, protocol);
+        body.model = before.model = model;
+        assert.equal(onProvider(body, ctx), undefined);
+        assert.deepEqual(body, before);
+        assert.deepEqual(ctx.state, {});
+      }
     }
     assert.equal(onProvider(history(100), undefined), undefined);
     assert.equal(onProvider(history(100), { protocol }), undefined);
   });
 
-  test('Omini / ' + protocol + '：dryRun 和不支持的协议保持原请求', () => {
+  for (const provider of ['omini', 'chatflow']) test(provider + ' / ' + protocol + '：dryRun 和不支持的协议保持原请求', () => {
     const body = history(100), before = structuredClone(body);
-    const ctx = context('omini', protocol, { dryRun: true });
+    const ctx = context(provider, protocol, { dryRun: true });
     assert.equal(onProvider(body, ctx), undefined);
     assert.equal(ctx.state.xingchiLongSession.reason, 'dry_run');
     for (const other of ['chat', 'gemini', '', undefined]) {
-      const skipped = context('omini', other);
+      const skipped = context(provider, other);
       assert.equal(onProvider(body, skipped), undefined);
       assert.deepEqual(skipped.state, {});
     }
@@ -77,10 +79,10 @@ for (const spec of protocols) {
   });
 }
 
-test('Omini：父子分支独立保护，厂商后备尝试不串用已归档请求', () => {
+for (const provider of ['omini', 'chatflow']) test(provider + '：父子分支独立保护，厂商后备尝试不串用已归档请求', () => {
   for (const path of ['/root', '/root/child']) {
     const body = subagentHistory(100, path), original = structuredClone(body);
-    const out = onProvider(body, context('omini', 'responses'));
+    const out = onProvider(body, context(provider, 'responses'));
     assert.ok(out);
     assert.deepEqual(out.input.flatMap(item => decodeArchive(item) || [item]), original.input);
     assert.equal(onProvider(body, context('casa', 'responses')), undefined);
@@ -88,7 +90,7 @@ test('Omini：父子分支独立保护，厂商后备尝试不串用已归档请
   }
 });
 
-test('Omini：Anthropic 可独立关闭，Responses 不受该开关影响', () => {
-  assert.equal(onProvider(anthropicHistory(100), context('omini', 'anthropic', { anthropicEnabled: false })), undefined);
-  assert.ok(onProvider(toolHistory(100), context('omini', 'responses', { anthropicEnabled: false })));
+for (const provider of ['omini', 'chatflow']) test(provider + '：Anthropic 可独立关闭，Responses 不受该开关影响', () => {
+  assert.equal(onProvider(anthropicHistory(100), context(provider, 'anthropic', { anthropicEnabled: false })), undefined);
+  assert.ok(onProvider(toolHistory(100), context(provider, 'responses', { anthropicEnabled: false })));
 });

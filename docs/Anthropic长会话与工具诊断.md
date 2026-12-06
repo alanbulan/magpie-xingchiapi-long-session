@@ -14,7 +14,7 @@
 
 ## 0.3.0 正式版的适配范围
 
-0.3.0 的 `onProvider` 根据实际 `ctx.provider.id === 'xingchiapi'` 和入口 `ctx.protocol` 选择适配器；0.3.1 将允许列表扩展为 `xingchiapi` 与 `omini`，其他供应商仍不处理。Responses 保持原算法；Anthropic 独立处理完整 `messages`。默认 `anthropicEnabled: true`，触发阈值沿用 `activateAtRuns: 95`。
+0.3.0 的 `onProvider` 根据实际 `ctx.provider.id === 'xingchiapi'` 和入口 `ctx.protocol` 选择适配器；0.3.1 增加 `omini`，0.3.2 增加 `chatflow`，其他供应商仍不处理。Responses 保持原算法；Anthropic 独立处理完整 `messages`。默认 `anthropicEnabled: true`，触发阈值沿用 `activateAtRuns: 95`。
 
 1. 计算 assistant 连续段，建立 `tool_use.id` 与 `tool_result.tool_use_id` 的依赖图。
 2. 达到阈值后滚动归档所有可完成的较早单元，至少保留最近 `keepRecentRuns` 段；相邻归档单元合并为一个 user 消息，不留下数百个归档消息外壳。每个请求从完整历史推导，无进程全局累计计数。

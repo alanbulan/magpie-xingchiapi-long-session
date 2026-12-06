@@ -1,6 +1,8 @@
-# 星辰 / Omini 长会话 · MagPie 中间件
+# 星辰 / Omini / Chatflow 长会话 · MagPie 中间件
 
-仅处理实际供应商 **`xingchiapi`（星辰）与 `omini`（Omini）** 的 **OpenAI Responses / Anthropic Messages** 请求，与 CASA Gemini 插件独立。默认在完整输入达到 **95 个 assistant 连续段**时归档旧记录，使出站原生输出段维持在阈值以下。
+仅处理实际供应商 **`xingchiapi`（星辰）、`omini`（Omini）与 `chatflow`（Chatflow）** 的 **OpenAI Responses / Anthropic Messages** 请求，与 CASA Gemini 插件独立。默认在完整输入达到 **95 个 assistant 连续段**时归档旧记录，使出站原生输出段维持在阈值以下。
+
+**0.3.2** 将同一保护扩展到 Chatflow（实际 ID 为 `chatflow`）。沿用原插件、两种协议适配器及默认 95 段阈值，保留星辰与 Omini 支持。已有安装从 MagPie 原插件页面更新即可；不改供应商地址、模型路由、上下文边界、压缩阈值或流式设置。验证范围见 [Chatflow 供应商扩展](docs/Chatflow供应商扩展.md)。
 
 **0.3.1** 将同一保护扩展到 Omini，按 MagPie 实际供应商 ID 精确匹配；原有星辰支持保留，其他供应商与 Chat / Gemini 协议不处理。无需复制插件或调整供应商地址、模型路由、上下文边界、压缩阈值和流式设置。原包名、入口文件、归档标记及诊断状态键保持兼容，已有 GitHub 安装可直接更新。Omini 专项验证与限制见 [Omini 供应商扩展](docs/Omini供应商扩展.md)。
 
@@ -17,7 +19,7 @@
 ## 处理方式
 
 ```text
-(xingchiapi 或 omini) + responses/input 或 anthropic/messages 完整数组
+(xingchiapi、omini 或 chatflow) + responses/input 或 anthropic/messages 完整数组
               │
        外壳与内容分类
               │
@@ -68,7 +70,7 @@
 https://github.com/alanbulan/magpie-xingchiapi-long-session
 ```
 
-稳定版安装标识为 `github:alanbulan/magpie-xingchiapi-long-session`，稳定分支和 `v0.3.1` 正式 Release 包含星辰与 Omini 支持。已有安装在 MagPie 插件页面通过 GitHub 来源更新即可，不需要重复安装。确认插件类型为中间件、入口为 `onProvider`，并在 MagPie 中启用网关中间件功能。
+稳定版安装标识为 `github:alanbulan/magpie-xingchiapi-long-session`，稳定分支和 `v0.3.2` 正式 Release 包含星辰、Omini 与 Chatflow 支持。已有安装在 MagPie 插件页面通过 GitHub 来源更新即可，不需要重复安装。确认插件类型为中间件、入口为 `onProvider`，并在 MagPie 中启用网关中间件功能。
 
 这是 **middleware-only** 包：没有 `main`／`exports`、Bun 常驻宿主、本地 HTTP 桥、第三方运行依赖或安装脚本。安装无需改供应商地址或模型设置；停用后不再变换请求，不会留下端口或端点恢复问题。
 

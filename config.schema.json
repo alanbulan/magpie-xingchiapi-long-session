@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "星辰 / Omini 长会话插件配置",
+  "title": "星辰 / Omini / Chatflow 长会话插件配置",
   "type": "object",
   "additionalProperties": false,
   "properties": {
     "anthropicEnabled": {
       "type": "boolean",
       "default": true,
-      "description": "对星辰与 Omini 的 Anthropic Messages 完整 messages 启用同阈值历史归档；不改工具选择、拒绝状态或安全提示"
+      "description": "对星辰、Omini 与 Chatflow 的 Anthropic Messages 完整 messages 启用同阈值历史归档；不改工具选择、拒绝状态或安全提示"
     },
     "activateAtRuns": {
       "type": "integer",

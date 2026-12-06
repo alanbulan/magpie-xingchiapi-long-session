@@ -15,7 +15,7 @@ func TestMoejsProviderScope(t *testing.T) {
 		}
 		original := append([]byte(nil), body...)
 		var expected []byte
-		for _, provider := range []string{"xingchiapi", "omini"} {
+		for _, provider := range []string{"xingchiapi", "omini", "chatflow"} {
 			out, elapsed := invokeForProtocol(t, rt, hook, body, provider, protocol)
 			t.Logf("%s / %s 实际引擎：%v", provider, protocol, elapsed)
 			if len(out) == 0 {
@@ -24,7 +24,7 @@ func TestMoejsProviderScope(t *testing.T) {
 			if expected == nil {
 				expected = out
 			} else if !bytes.Equal(expected, out) {
-				t.Fatal("同一历史在两家供应商的归档结果应一致")
+				t.Fatal("同一历史在三家供应商的归档结果应一致")
 			}
 			var before, after map[string]json.RawMessage
 			if err := json.Unmarshal(body, &before); err != nil {
@@ -45,14 +45,16 @@ func TestMoejsProviderScope(t *testing.T) {
 				t.Fatal("归档不得修改其他字段或原始请求")
 			}
 		}
-		for _, provider := range []string{"casa", "omni", "Omini", "omini2", "xingchiapi2", ""} {
+		for _, provider := range []string{"casa", "omni", "Omini", "omini2", "chatflow2", "Chatflow", "xingchiapi2", ""} {
 			if out, _ := invokeForProtocol(t, rt, hook, body, provider, protocol); out != nil {
 				t.Fatalf("不应处理 %s / %s", provider, protocol)
 			}
 		}
-		for _, other := range []string{"chat", "gemini", ""} {
-			if out, _ := invokeForProtocol(t, rt, hook, body, "omini", other); out != nil {
-				t.Fatalf("Omini 不应处理 %s 协议", other)
+		for _, provider := range []string{"omini", "chatflow"} {
+			for _, other := range []string{"chat", "gemini", ""} {
+				if out, _ := invokeForProtocol(t, rt, hook, body, provider, other); out != nil {
+					t.Fatalf("%s 不应处理 %s 协议", provider, other)
+				}
 			}
 		}
 	}
