@@ -1,7 +1,7 @@
 {
   "name": "magpie-xingchiapi-long-session",
-  "version": "0.3.0",
-  "description": "仅用于星辰供应商的 MagPie 长会话中间件：完整归档 Responses 与 Anthropic Messages 较早历史，保护当前工具链",
+  "version": "0.3.1",
+  "description": "用于星辰与 Omini 供应商的 MagPie 长会话中间件：完整归档 Responses 与 Anthropic Messages 较早历史，保护当前工具链",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -38,13 +38,14 @@
     "magpie",
     "magpie-middleware",
     "xingchiapi",
+    "omini",
     "responses",
     "anthropic"
   ],
   "magpie": {
-    "name": "星辰长会话",
+    "name": "星辰 / Omini 长会话",
     "summary": {
-      "zh": "仅处理 xingchiapi 的 Responses / Anthropic Messages 完整历史；不摘要、不截断，保留当前工具链、原生媒体和流式响应，不改供应商地址。"
+      "zh": "仅处理 xingchiapi 与 omini 的 Responses / Anthropic Messages 完整历史；不摘要、不截断，保留当前工具链、原生媒体和流式响应，不改供应商地址。"
     },
     "middleware": "./xingchiapi.middleware.mjs",
     "options": {

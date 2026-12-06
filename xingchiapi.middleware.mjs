@@ -1,9 +1,9 @@
-import { prepareRequest, PROVIDER_ID, DEFAULTS } from './lib/long-session.mjs';
+import { prepareRequest, PROVIDER_IDS, DEFAULTS } from './lib/long-session.mjs';
 import { prepareAnthropicRequest } from './lib/anthropic.mjs';
 
 // 必须按实际尝试的供应商匹配，而非按客户端请求的模型别名猜测。
 export function onProvider(body, ctx) {
-  if (ctx?.provider?.id !== PROVIDER_ID || !['responses', 'anthropic'].includes(ctx.protocol)) return;
+  if (!PROVIDER_IDS.includes(ctx?.provider?.id) || !['responses', 'anthropic'].includes(ctx.protocol)) return;
   const result = ctx.protocol === 'anthropic' ? prepareAnthropicRequest(body, ctx.options) : prepareRequest(body, ctx.options);
   if (ctx.state) ctx.state.xingchiLongSession = result.report;
   if (ctx.options?.diagnostics === true && typeof console !== 'undefined' && typeof console.log === 'function') {
