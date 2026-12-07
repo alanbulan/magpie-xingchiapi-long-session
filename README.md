@@ -2,6 +2,8 @@
 
 仅处理实际供应商 **`xingchiapi`（星辰）、`omini`（Omini）与 `chatflow`（Chatflow）** 的 **OpenAI Responses / Anthropic Messages** 请求，与 CASA Gemini 插件独立。默认在完整输入达到 **95 个 assistant 连续段**时归档旧记录，使出站原生输出段维持在阈值以下。
 
+**0.4.0** 增加内联图片字节预算保护：对三家实际供应商的 Responses / Anthropic 请求处理当前及历史图片，默认超过 1 MiB 才尝试压到 900 KiB。优先无损重压，再保留分辨率转 JPEG（4:4:4，质量 90 起）；真的透明图片保持 PNG。仅改变图片编码，不摘要或删除图片、不改工具调用、模型或流式设置。新增 Bun 异步编码钩子及固定 `sharp@0.34.5` 依赖；只改源码版本不代表已加载。详见 [图片字节预算](docs/图片字节预算.md)。
+
 **0.3.2** 将同一保护扩展到 Chatflow（实际 ID 为 `chatflow`）。沿用原插件、两种协议适配器及默认 95 段阈值，保留星辰与 Omini 支持。已有安装从 MagPie 原插件页面更新即可；不改供应商地址、模型路由、上下文边界、压缩阈值或流式设置。验证范围见 [Chatflow 供应商扩展](docs/Chatflow供应商扩展.md)。
 
 **0.3.1** 将同一保护扩展到 Omini，按 MagPie 实际供应商 ID 精确匹配；原有星辰支持保留，其他供应商与 Chat / Gemini 协议不处理。无需复制插件或调整供应商地址、模型路由、上下文边界、压缩阈值和流式设置。原包名、入口文件、归档标记及诊断状态键保持兼容，已有 GitHub 安装可直接更新。Omini 专项验证与限制见 [Omini 供应商扩展](docs/Omini供应商扩展.md)。
@@ -34,11 +36,11 @@
            原通道发送
 ```
 
-- 只导出 `onProvider`，按入口仅修改 `input` 或 `messages`。模型、工具定义、`instructions` / `system`、推理强度、输出上限、`stream`、用量和响应事件由原链路处理。
+- 同步 `onRequest` 仅接收异步图片候选并立即移除内部交接字段、还原原图；`onProvider` 按实际供应商仅修改 `input` 或 `messages`。模型、工具定义、`instructions` / `system`、推理强度、输出上限、`stream`、用量和响应事件由原链路处理。
 - 普通旧记录完整编码为 user 历史资料；正文不摘要、不截断，参数字符串不重新序列化。可逐条解包核对原记录。
 - system/developer、工具发现定义、`additional_tools`、具名 Goal 上下文、compaction 及不透明状态保持原生。
 - 当前窗口、未完成或跨编码单元的调用、引用目标及其相关调用／结果保持原生；同段并行工具一起保护。
-- 旧的已完成图片、文件、音频结果允许归档其记录外壳，媒体块仍按原数据作为原生输入发送。确定的位置映射支持完整还原；不会把 Base64 放进 JSON 文字冒充图像。
+- 旧的已完成图片、文件、音频结果允许归档其记录外壳，媒体块仍作为原生输入发送。0.4 的超限图片可先重编码；归档可还原的是重编码后的记录，不再承诺超限图片像素/字节无损。文件、音频和未处理图片保持原数据；不会把 Base64 放进 JSON 文字冒充图像。
 - 未知／异常项保持原生，其依赖不被拆开；其他安全部分继续归档。插件不修造非法参数，也不声称上游必然接受原本非法的记录。
 - 默认字符预算从 200 万调整为 **800 万 UTF-16 字符**，覆盖本次历史中约 524 万字符的有效窗口；仍核验编码后大小，不删正文来凑预算。
 
@@ -70,9 +72,11 @@
 https://github.com/alanbulan/magpie-xingchiapi-long-session
 ```
 
-稳定版安装标识为 `github:alanbulan/magpie-xingchiapi-long-session`，稳定分支和 `v0.3.2` 正式 Release 包含星辰、Omini 与 Chatflow 支持。已有安装在 MagPie 插件页面通过 GitHub 来源更新即可，不需要重复安装。确认插件类型为中间件、入口为 `onProvider`，并在 MagPie 中启用网关中间件功能。
+安装标识仍为 `github:alanbulan/magpie-xingchiapi-long-session`，默认分支 `main` 提供 **0.4.0** 源码。已有安装由用户在 MagPie 插件页面通过原 GitHub 来源更新，不需要重复安装；提交、推送和 CI 均不会替换本机已安装目录，也不会自动改插件选项。
 
-这是 **middleware-only** 包：没有 `main`／`exports`、Bun 常驻宿主、本地 HTTP 桥、第三方运行依赖或安装脚本。安装无需改供应商地址或模型设置；停用后不再变换请求，不会留下端口或端点恢复问题。
+0.4 是 **middleware + async hooks** 包：没有 `main`／`exports` 供应商入口，不新建本地 HTTP 桥或端口；图片编码在 Magpie 的 Bun 宿主执行，唯一运行依赖为固定版本 `sharp@0.34.5`，没有安装脚本。更新后应同时加载异步 `onRequest` 和同步 `onRequest` / `onProvider`，并启用 Magpie 网关中间件。
+
+**更新后还需设置异步预算：** 在原插件 options 中保留已有配置，再合并 `{"gatewayTimeoutMs":30000,"imageCompression":true}`。仅包内默认值不足以改变宿主的 1 秒默认预算；30 秒是允许的上限，不是每次请求固定延迟。停用整个插件后不再变换请求；不要只关内置 JS middleware 却保留图片钩子。具体宿主配置限制、质量边界和验证范围见 [图片字节预算](docs/图片字节预算.md)。
 
 开发及实际宿主契约已核对 MagPie **0.1.5225**：其 `moejs v0.1.0` 与开发引擎测试一致。更新包版本、实际加载源码以及实际请求验收分开检查，不能仅凭界面版本宣称生效。
 
@@ -86,7 +90,13 @@ https://github.com/alanbulan/magpie-xingchiapi-long-session
   "maxInputCharacters": 8000000,
   "dryRun": false,
   "diagnostics": false,
-  "anthropicEnabled": true
+  "anthropicEnabled": true,
+  "imageCompression": true,
+  "maxImageBytes": 1048576,
+  "imageTargetBytes": 921600,
+  "imageMinQuality": 82,
+  "imageMinEdge": 1280,
+  "gatewayTimeoutMs": 30000
 }
 ```
 
@@ -130,7 +140,7 @@ npm run probe:integration -- --prepare
 
 ## 能力边界
 
-JSON 完整可还原不等于原生角色、加密推理状态或模型理解绝对等价。旧 assistant/tool 被表示为 user 历史资料；当前与相关原生状态仍保留。媒体资源是否有效由上游判断，插件不下载、解码或伪造资源。
+JSON 完整可还原不等于原生角色、加密推理状态或模型理解绝对等价。旧 assistant/tool 被表示为 user 历史资料；当前与相关原生状态仍保留。媒体资源是否有效最终由上游判断。图片钩子只解码请求内已有的 PNG/JPEG/WebP/静态 GIF；不下载 URL、不读取图片路径、不伪造媒体。动画和无法安全处理的图片保留原样并警告。
 
 仅支持 Responses 的完整 `input` 或 Anthropic 的完整 `messages` 数组；字符串 input、`previous_response_id`／`conversation` 服务端续接、Chat / Gemini 协议不改。不可归档状态过多、原始或编码后超预算、宿主钩子超时仍可能无法保护；MagPie 对钩子错误采用 fail-open，插件不能强行指挥客户端 `/compact`。这些边界会报告，不能保证任意 Goal 无限运行。
 

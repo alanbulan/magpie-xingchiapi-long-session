@@ -15,6 +15,15 @@ import (
 // 按 MagPie 0.1.5070 internal/jsmod 的同一规则编译相对模块。
 // 只测试 JS 引擎契约，不启动或修改本机 MagPie。
 func load(t *testing.T) (*moejs.Runtime, moejs.Hook) {
+	return loadNamed(t, "onProvider")
+}
+
+func loadNamed(t *testing.T, name string) (*moejs.Runtime, moejs.Hook) {
+	rt, hooks := loadHooks(t, name)
+	return rt, hooks[0]
+}
+
+func loadHooks(t *testing.T, names ...string) (*moejs.Runtime, []moejs.Hook) {
 	t.Helper()
 	root, err := filepath.Abs("../..")
 	if err != nil {
@@ -63,11 +72,15 @@ func load(t *testing.T) (*moejs.Runtime, moejs.Hook) {
 	if err := rt.Load(module); err != nil {
 		t.Fatal(err)
 	}
-	hook, err := module.Hook("onProvider")
-	if err != nil {
-		t.Fatal(err)
+	hooks := make([]moejs.Hook, 0, len(names))
+	for _, name := range names {
+		hook, err := module.Hook(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		hooks = append(hooks, hook)
 	}
-	return rt, hook
+	return rt, hooks
 }
 
 func history(n int, padding string) []byte {

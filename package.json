@@ -1,7 +1,7 @@
 {
   "name": "magpie-xingchiapi-long-session",
-  "version": "0.3.2",
-  "description": "用于星辰、Omini 与 Chatflow 供应商的 MagPie 长会话中间件：完整归档 Responses 与 Anthropic Messages 较早历史，保护当前工具链",
+  "version": "0.4.0",
+  "description": "用于星辰、Omini 与 Chatflow 的 MagPie 长会话与图片压缩插件：归档 Responses / Anthropic Messages 较早历史，压缩超限内联图片，保护当前工具链",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -14,6 +14,7 @@
   },
   "files": [
     "xingchiapi.middleware.mjs",
+    "xingchiapi.hooks.mjs",
     "lib/",
     "config.schema.json",
     "README.md",
@@ -31,6 +32,9 @@
     "probe:anthropic": "python3 scripts/probe-anthropic-native.py",
     "replay": "node scripts/replay-history.mjs"
   },
+  "dependencies": {
+    "sharp": "0.34.5"
+  },
   "engines": {
     "node": ">=24"
   },
@@ -44,11 +48,12 @@
     "anthropic"
   ],
   "magpie": {
-    "name": "星辰 / Omini / Chatflow 长会话",
+    "name": "星辰 / Omini / Chatflow 长会话与图片压缩",
     "summary": {
-      "zh": "仅处理 xingchiapi、omini 与 chatflow 的 Responses / Anthropic Messages 完整历史；不摘要、不截断，保留当前工具链、原生媒体和流式响应，不改供应商地址。"
+      "zh": "仅处理 xingchiapi、omini 与 chatflow 的 Responses / Anthropic Messages；保留95段长会话归档，新增超限图片自动压缩（1MiB上限、900KiB目标），优先保留分辨率和细节，不改供应商地址或工具链。"
     },
     "middleware": "./xingchiapi.middleware.mjs",
+    "hooks": "./xingchiapi.hooks.mjs",
     "options": {
       "activateAtRuns": 95,
       "keepRecentRuns": 1,
@@ -56,7 +61,13 @@
       "maxInputCharacters": 8000000,
       "dryRun": false,
       "diagnostics": false,
-      "anthropicEnabled": true
+      "anthropicEnabled": true,
+      "imageCompression": true,
+      "maxImageBytes": 1048576,
+      "imageTargetBytes": 921600,
+      "imageMinQuality": 82,
+      "imageMinEdge": 1280,
+      "gatewayTimeoutMs": 30000
     }
   }
 }

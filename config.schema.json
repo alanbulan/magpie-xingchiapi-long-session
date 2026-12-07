@@ -4,6 +4,12 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
+    "imageCompression": { "type": "boolean", "default": true, "description": "对三家实际供应商的内联图片启用按字节上限编码；不删除图片，不处理远程 URL" },
+    "maxImageBytes": { "type": "integer", "minimum": 65536, "maximum": 4194304, "default": 1048576 },
+    "imageTargetBytes": { "type": "integer", "minimum": 32768, "maximum": 4194304, "default": 921600, "description": "编码目标，必须小于 maxImageBytes，预留体积余量" },
+    "imageMinQuality": { "type": "integer", "minimum": 60, "maximum": 90, "default": 82, "description": "JPEG 最低质量；优先保留原分辨率和 4:4:4 色度" },
+    "imageMinEdge": { "type": "integer", "minimum": 256, "maximum": 4096, "default": 1280, "description": "缩图时长边下限，不放大小图；无法满足预算则保留原图并警告" },
+    "gatewayTimeoutMs": { "type": "integer", "minimum": 1000, "maximum": 30000, "default": 30000, "description": "异步宿主预算；须在 Magpie 插件 options 中显式设置，宿主未设置时默认仅 1 秒" },
     "anthropicEnabled": {
       "type": "boolean",
       "default": true,

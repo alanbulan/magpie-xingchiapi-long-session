@@ -194,7 +194,7 @@ test('历史中的 system/developer 保持原生角色、正文和相对位置',
 
 test('没有 response/event 钩子，不改变流式、用量、推理强度及输出上限', async () => {
   const mod = await import('../xingchiapi.middleware.mjs');
-  assert.deepEqual(Object.keys(mod), ['onProvider']);
+  assert.deepEqual(Object.keys(mod), ['onProvider', 'onRequest']);
   const body = { ...textHistory(100), stream: true, max_output_tokens: 60000, reasoning: { effort: 'xhigh' }, prompt_cache_key: '保持原值', metadata: { user: 'abc' }, instructions: '原始 instructions', service_tier: 'auto' };
   const out = onProvider(body, context());
   assert.deepEqual({ ...out, input: [] }, { ...body, input: [] });
