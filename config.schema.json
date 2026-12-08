@@ -1,9 +1,21 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "星辰 / Omini / Chatflow 长会话插件配置",
+  "title": "星辰 / Omini / Chatflow 长会话与模型校验插件配置",
   "type": "object",
   "additionalProperties": false,
   "properties": {
+    "responseModelGuard": { "type": "boolean", "default": true, "description": "在 Responses / Anthropic 响应出口拒收与本次上游请求模型不一致或未声明模型的响应；不暂停后续上游请求" },
+    "responseModelAliases": {
+      "type": "object", "default": {}, "maxProperties": 128,
+      "description": "仅为已核实的同一模型别名配置精确白名单，例如 xingchiapi/请求模型: [实际模型快照ID]；不同模型不得作为别名放行",
+      "patternProperties": {
+        "^(xingchiapi|omini|chatflow)/[a-z0-9][a-z0-9._:/-]{0,255}$": {
+          "type": "array", "minItems": 1, "maxItems": 16,
+          "items": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,255}$" }
+        }
+      },
+      "additionalProperties": false
+    },
     "imageCompression": { "type": "boolean", "default": true, "description": "对三家实际供应商的内联图片启用按字节上限编码；不删除图片，不处理远程 URL" },
     "maxImageBytes": { "type": "integer", "minimum": 65536, "maximum": 4194304, "default": 1048576 },
     "imageTargetBytes": { "type": "integer", "minimum": 32768, "maximum": 4194304, "default": 921600, "description": "编码目标，必须小于 maxImageBytes，预留体积余量" },

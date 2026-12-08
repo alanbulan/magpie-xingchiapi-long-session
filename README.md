@@ -1,6 +1,10 @@
-# 星辰 / Omini / Chatflow 长会话 · MagPie 中间件
+# 星辰 / Omini / Chatflow 长会话与模型校验 · MagPie 中间件
 
 仅处理实际供应商 **`xingchiapi`（星辰）、`omini`（Omini）与 `chatflow`（Chatflow）** 的 **OpenAI Responses / Anthropic Messages** 请求，与 CASA Gemini 插件独立。默认在完整输入达到 **95 个 assistant 连续段**时归档旧记录，使出站原生输出段维持在阈值以下。
+
+**0.5.0** 默认开启响应模型校验：例如本次向上游请求 `gpt-6.1-sol`，上游却声明 `gpt-5.6-luna`，插件会拒收该响应。流式首个业务事件中的模型不匹配时，正文、工具调用及完成事件均不下发；下次请求恢复匹配即放行。整包响应不匹配时替换为错误对象。缺少可核对的模型身份也拒收；有明确同模型快照别名时可配置精确白名单。同时将图片编码依赖升级为 `sharp@0.35.6`，修复旧版所带原生图像库的已知漏洞。
+
+**本功能是响应拒收。** 每次仍需向上游发请求才能知道实际模型；没有跨请求停发、后台恢复探测或自动重试，不能避免检测请求的计费。MagPie 0.1.5560 的响应中间件保留 HTTP 状态和 SSE `event:` 名，Anthropic 客户端可能显示流未完成，整包仍为 HTTP 200 + 错误对象；不要依赖 HTTP 状态判断拒收。完整行为、恢复方式和宿主限制见 [替代模型响应拒收](docs/替代模型响应拒收.md)。
 
 **0.4.0** 增加内联图片字节预算保护：对三家实际供应商的 Responses / Anthropic 请求处理当前及历史图片，默认超过 1 MiB 才尝试压到 900 KiB。优先无损重压，再保留分辨率转 JPEG（4:4:4，质量 90 起）；真的透明图片保持 PNG。仅改变图片编码，不摘要或删除图片、不改工具调用、模型或流式设置。新增 Bun 异步编码钩子及固定 `sharp@0.34.5` 依赖；只改源码版本不代表已加载。详见 [图片字节预算](docs/图片字节预算.md)。
 
@@ -36,7 +40,7 @@
            原通道发送
 ```
 
-- 同步 `onRequest` 仅接收异步图片候选并立即移除内部交接字段、还原原图；`onProvider` 按实际供应商仅修改 `input` 或 `messages`。模型、工具定义、`instructions` / `system`、推理强度、输出上限、`stream`、用量和响应事件由原链路处理。
+- 同步 `onRequest` 接收异步图片候选并立即移除内部交接字段、还原原图；`onProvider` 按实际供应商仅修改 `input` 或 `messages`，并记录本次尝试的模型身份。模型、工具定义、`instructions` / `system`、推理强度、输出上限、`stream` 和用量由原链路处理；`onEvent` / `onResponse` 拒收替代模型的响应，匹配响应原样通过。
 - 普通旧记录完整编码为 user 历史资料；正文不摘要、不截断，参数字符串不重新序列化。可逐条解包核对原记录。
 - system/developer、工具发现定义、`additional_tools`、具名 Goal 上下文、compaction 及不透明状态保持原生。
 - 当前窗口、未完成或跨编码单元的调用、引用目标及其相关调用／结果保持原生；同段并行工具一起保护。
@@ -72,13 +76,13 @@
 https://github.com/alanbulan/magpie-xingchiapi-long-session
 ```
 
-安装标识仍为 `github:alanbulan/magpie-xingchiapi-long-session`，默认分支 `main` 提供 **0.4.0** 源码。已有安装由用户在 MagPie 插件页面通过原 GitHub 来源更新，不需要重复安装；提交、推送和 CI 均不会替换本机已安装目录，也不会自动改插件选项。
+安装标识仍为 `github:alanbulan/magpie-xingchiapi-long-session`，默认分支 `main` 提供 **0.5.0** 源码。已有安装由用户在 MagPie 插件页面通过原 GitHub 来源更新，不需要重复安装；新配置 `responseModelGuard` 默认开启。提交、推送和 CI 均不会替换本机已安装目录，也不会自动改插件选项。
 
-0.4 是 **middleware + async hooks** 包：没有 `main`／`exports` 供应商入口，不新建本地 HTTP 桥或端口；图片编码在 Magpie 的 Bun 宿主执行，唯一运行依赖为固定版本 `sharp@0.34.5`，没有安装脚本。更新后应同时加载异步 `onRequest` 和同步 `onRequest` / `onProvider`，并启用 Magpie 网关中间件。
+这是 **middleware + async hooks** 包：没有 `main`／`exports` 供应商入口，不新建本地 HTTP 桥或端口；图片编码在 Magpie 的 Bun 宿主执行，唯一运行依赖为固定版本 `sharp@0.35.6`，没有安装脚本。更新后应加载异步 `onRequest` 和同步 `onRequest` / `onProvider` / `onEvent` / `onResponse`，并启用 Magpie 网关中间件。模型校验使用同步钩子，不依赖图片编码或异步预算。
 
 **更新后还需设置异步预算：** 在原插件 options 中保留已有配置，再合并 `{"gatewayTimeoutMs":30000,"imageCompression":true}`。仅包内默认值不足以改变宿主的 1 秒默认预算；30 秒是允许的上限，不是每次请求固定延迟。停用整个插件后不再变换请求；不要只关内置 JS middleware 却保留图片钩子。具体宿主配置限制、质量边界和验证范围见 [图片字节预算](docs/图片字节预算.md)。
 
-开发及实际宿主契约已核对 MagPie **0.1.5225**：其 `moejs v0.1.0` 与开发引擎测试一致。更新包版本、实际加载源码以及实际请求验收分开检查，不能仅凭界面版本宣称生效。
+响应中间件契约已按 MagPie **0.1.5560** 官方源码核对，开发引擎沿用 `moejs v0.1.0`。更新包版本、实际加载源码以及实际请求验收分开检查，不能仅凭界面版本宣称生效。
 
 ## 配置
 
@@ -96,13 +100,17 @@ https://github.com/alanbulan/magpie-xingchiapi-long-session
   "imageTargetBytes": 921600,
   "imageMinQuality": 82,
   "imageMinEdge": 1280,
-  "gatewayTimeoutMs": 30000
+  "gatewayTimeoutMs": 30000,
+  "responseModelGuard": true,
+  "responseModelAliases": {}
 }
 ```
 
 `activateAtRuns < 100`，`keepRecentRuns < activateAtRuns`。字符预算不是 token 上下文上限，修改预算不会触发 Codex 容量压缩。若旧配置显式写了 200 万，升级包不会替你覆盖该自定义值；应按实际宿主能力调整。
 
 `dryRun` 仅诊断。`diagnostics` 输出固定原因及结构计数，不打印正文、工具参数、ID、图像、路径或密钥。高轮数未能变换时仍警告；成功保护原生异常岛时通过 `preservedIssues`／`issueCounts` 报告，不把原错误伪装为已修好。完整配置见 `config.schema.json`。
+
+`responseModelGuard: false` 可单独关闭模型拒收，归档与图片预算继续使用原配置。`dryRun: true` 不拒收响应；`anthropicEnabled: false` 同时关闭 Anthropic 的归档、图片替换及模型拒收。模型别名白名单以 `供应商ID/上游请求模型` 为键，只填写已经核实的同一模型 ID；插件不会把 `mini`、旧代模型或任意日期后缀自动当作同一模型。
 
 ## 开发与复验
 
@@ -147,3 +155,5 @@ JSON 完整可还原不等于原生角色、加密推理状态或模型理解绝
 `stop_reason: refusal` 与明确的轮数错误分别处理。插件不会删掉安全分类提示、伪造成功、把 `tool_choice: none` 强改为可调用，也不能保证模型不再声称“工具被禁用”。应核查真实请求中的工具定义、工具选择以及上游返回，不能只凭模型正文判断工具权限。
 
 首次归档及必要的新引用保护会改变前缀。插件不估算缓存、不伪造 `cached_tokens`，计费只看原始上游 usage。Responses 真流式保留，早期非流式测试失败的历史记录也保留，未声称同步链路已经解决。
+
+模型校验依赖上游如实声明模型。若首帧声明正确、到后续帧才改名，发现后会拒收剩余响应，已发出的增量无法追回。宿主对中间件错误或超时采用 fail-open，压缩响应、非 JSON SSE 数据及不完整帧可能绕过回调；本插件不能提供对恶意或异常传输的强隔离。需要“故障后完全停发、统一 503、标准 SSE 错误及后台恢复探测”时，须由 MagPie 增加发送前共享状态与可终止的响应接口。

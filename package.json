@@ -1,7 +1,7 @@
 {
   "name": "magpie-xingchiapi-long-session",
-  "version": "0.4.0",
-  "description": "用于星辰、Omini 与 Chatflow 的 MagPie 长会话与图片压缩插件：归档 Responses / Anthropic Messages 较早历史，压缩超限内联图片，保护当前工具链",
+  "version": "0.5.0",
+  "description": "用于星辰、Omini 与 Chatflow 的 MagPie 插件：长会话归档、图片字节预算与替代模型响应拒收",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -33,7 +33,7 @@
     "replay": "node scripts/replay-history.mjs"
   },
   "dependencies": {
-    "sharp": "0.34.5"
+    "sharp": "0.35.6"
   },
   "engines": {
     "node": ">=24"
@@ -48,9 +48,9 @@
     "anthropic"
   ],
   "magpie": {
-    "name": "星辰 / Omini / Chatflow 长会话与图片压缩",
+    "name": "星辰 / Omini / Chatflow 长会话与模型校验",
     "summary": {
-      "zh": "仅处理 xingchiapi、omini 与 chatflow 的 Responses / Anthropic Messages；保留95段长会话归档，新增超限图片自动压缩（1MiB上限、900KiB目标），优先保留分辨率和细节，不改供应商地址或工具链。"
+      "zh": "仅处理 xingchiapi、omini、chatflow 的 Responses / Anthropic Messages；保留95段归档与图片字节预算，默认核对上游响应模型，拒收替代模型的正文及工具调用。"
     },
     "middleware": "./xingchiapi.middleware.mjs",
     "hooks": "./xingchiapi.hooks.mjs",
@@ -67,7 +67,12 @@
       "imageTargetBytes": 921600,
       "imageMinQuality": 82,
       "imageMinEdge": 1280,
-      "gatewayTimeoutMs": 30000
+      "gatewayTimeoutMs": 30000,
+      "responseModelGuard": true,
+      "responseModelAliases": {}
     }
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "1.18.0"
   }
 }

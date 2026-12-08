@@ -11,7 +11,7 @@ test('配置schema、包默认值与实际选项完全一致，默认覆盖已�
   const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url)));
   const schema=JSON.parse(readFileSync(new URL('../config.schema.json',import.meta.url)));
   assert.deepEqual(pkg.magpie.options,DEFAULTS);assert.equal(DEFAULTS.maxInputCharacters,8000000);
-  for(const [key,val] of Object.entries(DEFAULTS))assert.equal(schema.properties[key].default,val,key);
+  for(const [key,val] of Object.entries(DEFAULTS))assert.deepEqual(schema.properties[key].default,val,key);
   assert.equal(readOptions({maxInputCharacters:32000000}).maxInputCharacters,32000000);
 });
 
