@@ -4,24 +4,68 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
-    "responseModelGuard": { "type": "boolean", "default": true, "description": "在 Responses / Anthropic 响应出口拒收与本次上游请求模型不一致或未声明模型的响应；不暂停后续上游请求" },
+    "responseModelGuard": {
+      "type": "boolean",
+      "default": true,
+      "description": "在 Responses / Anthropic 响应出口拒收与本次上游请求模型不一致或未声明模型的响应；不暂停后续上游请求"
+    },
     "responseModelAliases": {
-      "type": "object", "default": {}, "maxProperties": 128,
+      "type": "object",
+      "default": {},
+      "maxProperties": 128,
       "description": "仅为已核实的同一模型别名配置精确白名单，例如 xingchiapi/请求模型: [实际模型快照ID]；不同模型不得作为别名放行",
       "patternProperties": {
-        "^(xingchiapi|omini|chatflow)/[a-z0-9][a-z0-9._:/-]{0,255}$": {
-          "type": "array", "minItems": 1, "maxItems": 16,
-          "items": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,255}$" }
+        "^[a-zA-Z0-9][a-zA-Z0-9._-]*/[a-z0-9][a-z0-9._:/-]{0,255}$": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,255}$"
+          }
         }
       },
       "additionalProperties": false
     },
-    "imageCompression": { "type": "boolean", "default": true, "description": "对三家实际供应商的内联图片启用按字节上限编码；不删除图片，不处理远程 URL" },
-    "maxImageBytes": { "type": "integer", "minimum": 65536, "maximum": 4194304, "default": 1048576 },
-    "imageTargetBytes": { "type": "integer", "minimum": 32768, "maximum": 4194304, "default": 921600, "description": "编码目标，必须小于 maxImageBytes，预留体积余量" },
-    "imageMinQuality": { "type": "integer", "minimum": 60, "maximum": 90, "default": 82, "description": "JPEG 最低质量；优先保留原分辨率和 4:4:4 色度" },
-    "imageMinEdge": { "type": "integer", "minimum": 256, "maximum": 4096, "default": 1280, "description": "缩图时长边下限，不放大小图；无法满足预算则保留原图并警告" },
-    "gatewayTimeoutMs": { "type": "integer", "minimum": 1000, "maximum": 30000, "default": 30000, "description": "异步宿主预算；须在 Magpie 插件 options 中显式设置，宿主未设置时默认仅 1 秒" },
+    "imageCompression": {
+      "type": "boolean",
+      "default": true,
+      "description": "对命中供应商/模型范围的内联图片启用字节预算，不删除图片或下载 URL"
+    },
+    "maxImageBytes": {
+      "type": "integer",
+      "minimum": 65536,
+      "maximum": 4194304,
+      "default": 1048576
+    },
+    "imageTargetBytes": {
+      "type": "integer",
+      "minimum": 32768,
+      "maximum": 4194304,
+      "default": 921600,
+      "description": "编码目标，必须小于 maxImageBytes，预留体积余量"
+    },
+    "imageMinQuality": {
+      "type": "integer",
+      "minimum": 60,
+      "maximum": 90,
+      "default": 82,
+      "description": "JPEG 最低质量；优先保留原分辨率和 4:4:4 色度"
+    },
+    "imageMinEdge": {
+      "type": "integer",
+      "minimum": 256,
+      "maximum": 4096,
+      "default": 1280,
+      "description": "缩图时长边下限，不放大小图；无法满足预算则保留原图并警告"
+    },
+    "gatewayTimeoutMs": {
+      "type": "integer",
+      "minimum": 1000,
+      "maximum": 30000,
+      "default": 30000,
+      "description": "异步宿主预算；须在 Magpie 插件 options 中显式设置，宿主未设置时默认仅 1 秒"
+    },
     "anthropicEnabled": {
       "type": "boolean",
       "default": true,
@@ -62,7 +106,73 @@
     "diagnostics": {
       "type": "boolean",
       "default": false,
-      "description": "输出不含正文和标识符的逐请求计数诊断；关闭时，高轮数校验失败仍会警告"
+      "description": "输出脱敏计数、触发原因、窗口切换、JSON UTF-8 前后字节数和图片状态；不输出正文、标识或凭据"
+    },
+    "providers": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$",
+        "maxLength": 256
+      },
+      "default": [
+        "xingchiapi",
+        "omini",
+        "chatflow"
+      ],
+      "description": "精确供应商 ID；与 origins 按 OR 匹配，作用于归档、图片和模型校验"
+    },
+    "origins": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "type": "string",
+        "pattern": "^https?://(?:[a-zA-Z0-9.-]+|\\[[a-fA-F0-9:]+\\])(?::[0-9]{1,5})?/?$",
+        "maxLength": 256
+      },
+      "default": [],
+      "description": "完整 origin 白名单，不含路径、凭据、查询参数或通配符；默认不扩展原有三家范围"
+    },
+    "models": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:/-]*$"
+      },
+      "default": [],
+      "description": "实际供应商模型 ID 的精确白名单；空数组表示匹配该范围内的所有模型"
+    },
+    "turnLimit": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 99,
+      "default": 95,
+      "description": "原生压缩模式中，同一上下文窗口的请求尝试次数阈值；失败与重试不退回次数"
+    },
+    "modelItemLimit": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 10000,
+      "default": 95,
+      "description": "Responses 原生模型输出项阈值，与连续段分别计数；归档模式检查 input，原生模式还加上本次回复"
+    },
+    "historyRecovery": {
+      "type": "boolean",
+      "default": true,
+      "description": "用当前窗口历史回复组数补算持久计数，取较大值后加一"
+    },
+    "codexCompaction": {
+      "type": "string",
+      "enum": [
+        "off",
+        "usage-signal"
+      ],
+      "default": "off",
+      "description": "off 使用结构归档；usage-signal 让已识别的 Codex 窗口在成功响应中收到人工 total_tokens=1000000000 信号，客户端下次采样前压缩。会影响客户端 total token 显示，不是真实用量"
     }
   }
 }

@@ -103,10 +103,10 @@ test('Anthropic 的 ping 不承担模型身份；Messages 开关与其他协议�
   assert.equal(onResponse({}, undefined), undefined);
 });
 
-test('模型白名单配置拒绝通配、空白、跨供应商隐式绑定和过大输入', () => {
+test('模型白名单配置拒绝通配、空白和过大输入', () => {
   for (const options of [
     { responseModelGuard: 'true' }, { responseModelAliases: null }, { responseModelAliases: [] },
-    { responseModelAliases: { 'casa/model': ['other'] } }, { responseModelAliases: { 'xingchiapi/model': [] } },
+    { responseModelAliases: { 'casa/*': ['other'] } }, { responseModelAliases: { 'xingchiapi/model': [] } },
     { responseModelAliases: { 'xingchiapi/model': ['*'] } }, { responseModelAliases: { 'xingchiapi/model': [' invalid '] } },
     { responseModelAliases: { 'xingchiapi/model': new Array(17).fill('other') } },
     { responseModelAliases: Object.fromEntries(new Array(129).fill(0).map((_, i) => ['xingchiapi/model' + i, ['other']])) }
