@@ -2,8 +2,6 @@ import { readOptions } from './lib/options.mjs';
 import { imageSlots, imageBytes, replaceImages, IMAGE_BRIDGE } from './lib/image-slots.mjs';
 import { compressImage } from './lib/image-codec.mjs';
 import { imageMiddlewareEnabled } from './lib/image-host.mjs';
-import { prepareSessionRequest, observeSessionReply } from './lib/session-hooks.mjs';
-import { SESSION_BRIDGE, requestKind } from './lib/session.mjs';
 
 // Native Codex sign-in runs async hooks WITHOUT synchronous middleware. Do not stage
 // anything on that bypass; slash-qualified gateway models take the ordinary chain.
@@ -15,22 +13,9 @@ export function usesMiddleware(ctx) {
 }
 
 export async function onRequest(body, ctx) {
-  if (!body || typeof body !== 'object' || Array.isArray(body)) return;
-  let clean = body;
-  // Discard client-supplied private handoffs before deriving our own data.
-  if (Object.hasOwn(body, SESSION_BRIDGE) || Object.hasOwn(body, IMAGE_BRIDGE)) {
-    clean = { ...body }; delete clean[SESSION_BRIDGE]; delete clean[IMAGE_BRIDGE];
-  }
-  if (!(await imageMiddlewareEnabled())) { ctx?.report?.('unavailable'); return clean === body ? undefined : clean; }
-  if (!usesMiddleware(ctx) || requestKind(clean, ctx) !== 'turn') return clean === body ? undefined : clean;
-  let staged = clean;
-  try { staged = await prepareSessionRequest(clean, ctx) ?? clean; }
-  catch { ctx.report?.('counter_failed'); console.warn('星辰窗口计数：持久计数不可用，本次无法发送原生压缩信号'); }
-  const result = await prepareImageRequest(staged, ctx) ?? staged;
-  return result === body ? undefined : result;
+  if (!(await imageMiddlewareEnabled())) { ctx?.report?.('unavailable'); return; }
+  return prepareImageRequest(body, ctx);
 }
-
-export const onResponse = observeSessionReply;
 
 export async function prepareImageRequest(body, ctx) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return;
@@ -40,10 +25,10 @@ export async function prepareImageRequest(body, ctx) {
   if (!usesMiddleware(ctx) || !o.imageCompression || o.dryRun || (ctx.protocol === 'anthropic' && !o.anthropicEnabled)) return;
   const deadline = performance.now() + Math.max(100, o.gatewayTimeoutMs - 1500);
   const entries = [], positions = [], candidates = new Map();
-  let originalChars = 0, saved = 0, failed = 0, timedOut = false;
+  let originalChars = 0, saved = 0, failed = 0;
   const slots = imageSlots(body, ctx.protocol);
   for (let i = 0; i < slots.length; i++) {
-    if (ctx.signal?.aborted || performance.now() >= deadline) { timedOut = true; break; }
+    if (ctx.signal?.aborted || performance.now() >= deadline) break;
     const slot = slots[i];
     if (imageBytes(slot.data) <= o.maxImageBytes) continue;
     const key = slot.mime + ':' + slot.data;
@@ -61,12 +46,9 @@ export async function prepareImageRequest(body, ctx) {
     positions.push({ slot: i, entry: index, ...(slot.header ? { originalHeader: slot.header } : {}) });
     saved += imageBytes(slot.data) - entries[index].bytes;
   }
-  if (ctx.state) ctx.state.imageCompression = { encoded: entries.length, changed: positions.length, failed, timedOut,
-    cancelled: ctx.signal?.aborted === true, savedBytes: saved };
-  if (o.diagnostics) console.log('星辰图片状态 ' + JSON.stringify(ctx.state?.imageCompression || { failed, timedOut }));
-  if (ctx.signal?.aborted) { ctx.report?.('image_cancelled'); return; }
+  if (ctx.signal?.aborted) return;
   if (failed) console.warn('星辰图片压缩：部分图片未能在画质/格式/时间预算内压至上限，保留原图；count=' + failed);
-  if (!entries.length) { ctx.report?.(timedOut ? 'image_timeout' : failed ? 'image_failed' : 'empty'); return; }
+  if (!entries.length) { ctx.report?.('empty'); return; }
   // Staging keeps the originals in one request-local envelope. The synchronous
   // onRequest immediately restores them and keeps candidates ONLY in ctx.state.
   // Therefore each provider attempt starts from the exact original images.

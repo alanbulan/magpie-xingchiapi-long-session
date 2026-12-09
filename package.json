@@ -1,7 +1,7 @@
 {
   "name": "magpie-xingchiapi-long-session",
-  "version": "0.6.0",
-  "description": "MagPie 长会话中间件：双计数保护、可选 Codex 原生压缩、图片预算与模型校验",
+  "version": "0.5.0",
+  "description": "用于星辰、Omini 与 Chatflow 的 MagPie 插件：长会话归档、图片字节预算与替代模型响应拒收",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -30,8 +30,7 @@
     "pack:check": "node scripts/check-package.mjs",
     "probe:integration": "node scripts/probe-integration.mjs",
     "probe:anthropic": "python3 scripts/probe-anthropic-native.py",
-    "replay": "node scripts/replay-history.mjs",
-    "test:native": "python3 test/native-compaction.py"
+    "replay": "node scripts/replay-history.mjs"
   },
   "dependencies": {
     "sharp": "0.35.6"
@@ -51,7 +50,7 @@
   "magpie": {
     "name": "星辰 / Omini / Chatflow 长会话与模型校验",
     "summary": {
-      "zh": "默认保护星辰、Omini、Chatflow；支持精确供应商与模型范围、95段/95输出项归档、持久窗口计数，可选 Codex usage 压缩信号。"
+      "zh": "仅处理 xingchiapi、omini、chatflow 的 Responses / Anthropic Messages；保留95段归档与图片字节预算，默认核对上游响应模型，拒收替代模型的正文及工具调用。"
     },
     "middleware": "./xingchiapi.middleware.mjs",
     "hooks": "./xingchiapi.hooks.mjs",
@@ -70,18 +69,7 @@
       "imageMinEdge": 1280,
       "gatewayTimeoutMs": 30000,
       "responseModelGuard": true,
-      "responseModelAliases": {},
-      "providers": [
-        "xingchiapi",
-        "omini",
-        "chatflow"
-      ],
-      "origins": [],
-      "models": [],
-      "turnLimit": 95,
-      "modelItemLimit": 95,
-      "historyRecovery": true,
-      "codexCompaction": "off"
+      "responseModelAliases": {}
     }
   },
   "devDependencies": {
