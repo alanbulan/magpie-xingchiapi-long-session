@@ -69,6 +69,51 @@ for (const protocol of ['responses', 'anthropic']) {
   });
 }
 
+test('oversized async handoff uses a compact direct body for explicitly addressed supported providers', async () => {
+  const imageData = [];
+  for (let index = 0; index < 15; index++) {
+    const variant = Buffer.from(pixels);
+    for (let offset = 0; offset < variant.length; offset++) variant[offset] = (variant[offset] + index * 13) & 255;
+    const png = await sharp(variant, { raw: { width: 1024, height: 768, channels: 3 } }).png({ compressionLevel: 0 }).toBuffer();
+    imageData.push(png.toString('base64'));
+  }
+  for (const provider of ['xingchiapi', 'omini', 'chatflow']) {
+    for (const protocol of ['responses', 'anthropic']) {
+      const body = protocol === 'responses'
+        ? { model: provider + '/gpt-fixture', stream: true, tools: [{ type: 'function', name: 'keep' }], input: imageData.map((data, index) => ({
+            type: 'function_call_output', call_id: 'image_' + index, output: [{ type: 'input_image', image_url: 'data:image/png;base64,' + data, detail: 'high', extension: { preserve: index } }]
+          })) }
+        : { model: provider + '/gpt-fixture', stream: true, max_tokens: 200, messages: [{ role: 'user', content: imageData.map((data, index) => ({
+            type: 'image', source: { type: 'base64', media_type: 'image/png', data }, cache_control: { type: 'ephemeral', preserve: index }
+          })) }] };
+      const before = structuredClone(body);
+      const context = ctx(protocol, { gatewayTimeoutMs: 30000, imageCompression: true }, body.model);
+      const staged = await prepareImages(body, context);
+      assert.ok(staged, provider + ' ' + protocol + ': compressed body returned');
+      assert.ok(!Object.hasOwn(staged, IMAGE_BRIDGE), provider + ' ' + protocol + ': no oversized bridge returned');
+      assert.ok(Buffer.byteLength(JSON.stringify(staged)) < 32 * 1024 * 1024, provider + ' ' + protocol + ': hook response fits host line');
+      assert.deepEqual(body, before, 'source request remains immutable');
+      const slots = imageSlots(staged, protocol);
+      assert.equal(slots.length, imageData.length);
+      for (const slot of slots) assert.ok(imageBytes(slot.data) <= 1048576, provider + ' ' + protocol + ': image fits provider limit');
+      context.provider = { id: provider };
+      const output = onProvider(staged, context) ?? staged;
+      assert.deepEqual(imageSlots(output, protocol), slots);
+      context.provider = { id: 'openai' };
+      assert.equal(onProvider(staged, context), undefined, 'routing fallbacks retain the already compressed body');
+      assert.deepEqual(imageSlots(staged, protocol), slots);
+      if (protocol === 'responses') {
+        assert.equal(output.tools[0].name, 'keep');
+        assert.deepEqual(output.input.map(x => x.call_id), before.input.map(x => x.call_id));
+        for (const slot of imageSlots(output, protocol)) assert.equal(slot.header, 'data:image/jpeg;base64,');
+      } else {
+        assert.equal(output.messages[0].content.length, imageData.length);
+        assert.deepEqual(output.messages[0].content.map(x => x.cache_control.preserve), imageData.map((_, i) => i));
+      }
+    }
+  }
+});
+
 test('unsupported protocols, dry run, disabled image feature, disabled Anthropic, native Codex bypass are untouched', async () => {
   for (const context of [ctx('chat'), ctx('responses', { dryRun: true }), ctx('responses', { imageCompression: false }), ctx('anthropic', { anthropicEnabled: false }), ctx('responses', {}, 'gpt-native')]) {
     const body = request(context.protocol), before = structuredClone(body);

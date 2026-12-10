@@ -1,6 +1,6 @@
 {
   "name": "magpie-xingchiapi-long-session",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "用于星辰、Omini 与 Chatflow 的 MagPie 插件：长会话归档、图片字节预算与替代模型响应拒收",
   "type": "module",
   "license": "MIT",

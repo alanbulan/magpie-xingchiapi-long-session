@@ -3,9 +3,19 @@ import { prepareAnthropicRequest } from './lib/anthropic.mjs';
 import { readOptions } from './lib/options.mjs';
 import { captureImageCandidates, replaceImages, IMAGE_STATE, imageSlots, imageBytes } from './lib/image-slots.mjs';
 import { beginModelGuard, guardResponseEvent, guardResponse } from './lib/model-guard.mjs';
+import { beginResponsePlaceholders, filterResponsePlaceholderEvent, filterResponsePlaceholder } from './lib/response-placeholders.mjs';
 
-export const onEvent = guardResponseEvent;
-export const onResponse = guardResponse;
+export function onEvent(event, ctx) {
+  const guarded = guardResponseEvent(event, ctx);
+  if (guarded !== undefined) return guarded;
+  return filterResponsePlaceholderEvent(event, ctx);
+}
+
+export function onResponse(body, ctx) {
+  const guarded = guardResponse(body, ctx);
+  if (guarded !== undefined) return guarded;
+  return filterResponsePlaceholder(body, ctx);
+}
 
 export function onRequest(body, ctx) {
   return captureImageCandidates(body, ctx);
@@ -14,6 +24,7 @@ export function onRequest(body, ctx) {
 // 必须按实际尝试的供应商匹配，而非按客户端请求的模型别名猜测。
 export function onProvider(body, ctx) {
   beginModelGuard(ctx);
+  beginResponsePlaceholders(ctx);
   if (!PROVIDER_IDS.includes(ctx?.provider?.id) || !['responses', 'anthropic'].includes(ctx.protocol)) return;
   const options = readOptions(ctx.options);
   const imagePass = options.imageCompression && !options.dryRun && (ctx.protocol !== 'anthropic' || options.anthropicEnabled)

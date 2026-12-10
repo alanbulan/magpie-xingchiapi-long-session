@@ -90,3 +90,67 @@ func TestMoejsModelGuard(t *testing.T) {
 		}
 	}
 }
+
+func TestMoejsResponsePlaceholderFilter(t *testing.T) {
+	rt, hooks := loadHooks(t, "onProvider", "onEvent", "onResponse")
+	ctx, err := rt.ParseJSON([]byte(`{"protocol":"responses","provider":{"id":"omini","model":"gpt-6-astra"},"options":{"responseModelGuard":false},"state":{}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, err := rt.ParseJSON([]byte(`{"input":[]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := rt.Call(hooks[0], body, ctx); err != nil {
+		t.Fatal(err)
+	}
+	rt.ReleaseCallData()
+	call := func(h moejs.Hook, source string) []byte {
+		t.Helper()
+		defer rt.ReleaseCallData()
+		in, err := rt.ParseJSON([]byte(source))
+		if err != nil {
+			t.Fatal(err)
+		}
+		out, err := rt.Call(h, in, ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if out.IsUndefined() {
+			return nil
+		}
+		encoded, err := rt.AppendJSON(nil, out)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return encoded
+	}
+	if out := call(hooks[1], `{"type":"response.output_item.added","output_index":0,"sub2api_placeholder":true,"item":{"type":"message","id":"msg_subfirst_engine","role":"assistant","content":[]}}`); string(out) != "null" {
+		t.Fatalf("占位 added 未过滤：%s", out)
+	}
+	if out := call(hooks[1], `{"type":"response.output_text.delta","output_index":0,"sub2api_placeholder":true,"item_id":"msg_subfirst_engine","delta":" "}`); string(out) != "null" {
+		t.Fatalf("占位 delta 未过滤：%s", out)
+	}
+	remapped := call(hooks[1], `{"type":"response.output_item.added","output_index":1,"item":{"type":"function_call","id":"fc_keep","call_id":"call_keep","name":"keep","arguments":"{}"}}`)
+	var tool struct {
+		Index int `json:"output_index"`
+		Item  struct {
+			CallID string `json:"call_id"`
+		} `json:"item"`
+	}
+	if err := json.Unmarshal(remapped, &tool); err != nil || tool.Index != 0 || tool.Item.CallID != "call_keep" {
+		t.Fatalf("工具位置或关联未保留：%s, %v", remapped, err)
+	}
+	filtered := call(hooks[2], `{"id":"resp_marked_engine","model":"gpt-6-astra","output":[{"type":"message","id":"msg_subfirst_engine","role":"assistant","content":[{"type":"output_text","text":" "}]},{"type":"message","id":"msg_keep_engine","role":"assistant","content":[{"type":"output_text","text":"保留"}]}]}`)
+	var result struct {
+		Output []struct {
+			ID string `json:"id"`
+		} `json:"output"`
+	}
+	if err := json.Unmarshal(filtered, &result); err != nil {
+		t.Fatal(err)
+	}
+	if len(result.Output) != 1 || result.Output[0].ID != "msg_keep_engine" {
+		t.Fatalf("完成包占位未过滤：%s", filtered)
+	}
+}
