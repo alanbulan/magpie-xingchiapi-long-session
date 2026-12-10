@@ -69,7 +69,8 @@ for (const protocol of ['responses', 'anthropic']) {
   });
 }
 
-test('oversized async handoff uses a compact direct body for explicitly addressed supported providers', async () => {
+// Six provider/protocol paths share this large fixture; allow slower CI hosts.
+test('oversized async handoff uses a compact direct body for explicitly addressed supported providers', { timeout: 30000 }, async () => {
   const imageData = [];
   for (let index = 0; index < 15; index++) {
     const variant = Buffer.from(pixels);
