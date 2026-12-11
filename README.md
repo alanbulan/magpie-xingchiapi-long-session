@@ -2,7 +2,9 @@
 
 仅处理实际供应商 **`xingchiapi`（星辰）、`omini`（Omini）与 `chatflow`（Chatflow）** 的 **OpenAI Responses / Anthropic Messages** 请求，与 CASA Gemini 插件独立。默认在完整输入达到 **95 个 assistant 连续段**时归档旧记录，使出站原生输出段维持在阈值以下。
 
-**0.5.1** 修复两处问题：多张历史大图的压缩交接包超过 MagPie 32 MiB 单行上限，导致宿主继续发送原图；Sub2API 在正式回答前插入空白 assistant 占位消息，导致会话历史出现空白项。明确写入 `xingchiapi/…`、`omini/…` 或 `chatflow/…` 的超大请求改为直接携带压缩图，后续路由回退也沿用这些压缩图。普通大小及 group/别名请求继续使用原图桥接。Responses 出口删除明确识别的占位事件和完成包中的对应项，并调整后续 `output_index`；普通空白文本、正文、工具和推理保留。0.5.0 的响应模型校验继续默认开启。
+**0.5.2** 补齐没有 Sub2API 标记、使用普通消息 ID 的零宽空白占位过滤。流式回答开头的空格和换行先暂存；后面出现正文时完整送回，只有最终仍为空白且含零宽字符的 assistant 消息才删除。普通正文、纯空格／换行消息、注释、工具及推理保留，后续输出位置随已删除项调整。0.5.1 的多图交接修复和 0.5.0 的模型校验继续生效。标题以 JSON 开头的问题由 MagPie 的内部标题链路处理，需要单独指定标题模型，见 [空白消息与标题](docs/空白消息与标题.md)。
+
+**0.5.1** 修复多张历史大图的压缩交接包超过 MagPie 32 MiB 单行上限后，宿主继续发送原图的问题，并增加对明确标记的 Sub2API 空白占位消息的过滤。明确写入 `xingchiapi/…`、`omini/…` 或 `chatflow/…` 的超大请求改为直接携带压缩图，后续路由回退也沿用这些压缩图。普通大小及 group/别名请求继续使用原图桥接。
 
 **本功能是响应拒收。** 每次仍需向上游发请求才能知道实际模型；没有跨请求停发、后台恢复探测或自动重试，不能避免检测请求的计费。MagPie 0.1.5560 的响应中间件保留 HTTP 状态和 SSE `event:` 名，Anthropic 客户端可能显示流未完成，整包仍为 HTTP 200 + 错误对象；不要依赖 HTTP 状态判断拒收。完整行为、恢复方式和宿主限制见 [替代模型响应拒收](docs/替代模型响应拒收.md)。
 
@@ -40,7 +42,7 @@
            原通道发送
 ```
 
-- 同步 `onRequest` 接收异步图片候选并立即移除内部交接字段、还原原图。交接包超过宿主单行预算时，明确写入目标供应商的请求直接使用压缩体，其路由回退也收到压缩图；group/别名请求保留原图回退隔离，仍受宿主交接上限约束。`onProvider` 按实际供应商处理 `input` 或 `messages`，并记录本次尝试的模型身份。模型、工具定义、`instructions` / `system`、推理强度、输出上限、`stream` 和用量由原链路处理；`onEvent` / `onResponse` 拒收替代模型的响应，并清理 Sub2API 空白占位消息及后续输出位置。
+- 同步 `onRequest` 接收异步图片候选并立即移除内部交接字段、还原原图。交接包超过宿主单行预算时，明确写入目标供应商的请求直接使用压缩体，其路由回退也收到压缩图；group/别名请求保留原图回退隔离，仍受宿主交接上限约束。`onProvider` 按实际供应商处理 `input` 或 `messages`，并记录本次尝试的模型身份。模型、工具定义、`instructions` / `system`、推理强度、输出上限、`stream` 和用量由原链路处理；`onEvent` / `onResponse` 拒收替代模型的响应，并清理已标记及零宽空白占位消息和后续输出位置。
 - 普通旧记录完整编码为 user 历史资料；正文不摘要、不截断，参数字符串不重新序列化。可逐条解包核对原记录。
 - system/developer、工具发现定义、`additional_tools`、具名 Goal 上下文、compaction 及不透明状态保持原生。
 - 当前窗口、未完成或跨编码单元的调用、引用目标及其相关调用／结果保持原生；同段并行工具一起保护。
@@ -76,7 +78,14 @@
 https://github.com/alanbulan/magpie-xingchiapi-long-session
 ```
 
-安装标识仍为 `github:alanbulan/magpie-xingchiapi-long-session`，默认分支 `main` 提供 **0.5.1** 源码。已有安装由用户在 MagPie 插件页面通过原 GitHub 来源更新，不需要重复安装；若来源固定为 `#v0.5.0`，需改为 `#v0.5.1` 或 `main` 后再更新。新配置 `responseModelGuard` 默认开启。提交、推送和 CI 均不会替换本机已安装目录，也不会自动改插件选项。
+安装标识仍为 `github:alanbulan/magpie-xingchiapi-long-session`，默认分支 `main` 提供 **0.5.2** 源码。已有安装在 MagPie 插件页面通过原 GitHub 来源更新即可。要接收后续自动更新，来源使用不带 `#v…` 的上述标识，并开启该插件的自动更新；固定到 `#v0.5.0` 或 `#v0.5.1` 时，检查的仍是该标签，不会跟随 `main`。
+
+```sh
+magpie plugin add github:alanbulan/magpie-xingchiapi-long-session
+magpie plugin autoupdate magpie-xingchiapi-long-session on
+```
+
+重新指定同一个包的来源会保留原插件选项。`responseModelGuard` 默认开启。提交、推送和 CI 不会替换本机已安装目录。
 
 这是 **middleware + async hooks** 包：没有 `main`／`exports` 供应商入口，不新建本地 HTTP 桥或端口；图片编码在 Magpie 的 Bun 宿主执行，唯一运行依赖为固定版本 `sharp@0.35.6`，没有安装脚本。更新后应加载异步 `onRequest` 和同步 `onRequest` / `onProvider` / `onEvent` / `onResponse`，并启用 Magpie 网关中间件。模型校验使用同步钩子，不依赖图片编码或异步预算。
 

@@ -153,4 +153,33 @@ func TestMoejsResponsePlaceholderFilter(t *testing.T) {
 	if len(result.Output) != 1 || result.Output[0].ID != "msg_keep_engine" {
 		t.Fatalf("完成包占位未过滤：%s", filtered)
 	}
+
+	call(hooks[0], `{"input":[]}`)
+	if out := call(hooks[1], `{"type":"response.output_item.added","output_index":0,"item":{"type":"message","id":"msg_18f00a5df07416a00000baa1","role":"assistant","content":[]}}`); out != nil {
+		t.Fatalf("普通空 added 不能预先认定为占位：%s", out)
+	}
+	for _, delta := range []string{" ", "\u200b"} {
+		in := fmt.Sprintf(`{"type":"response.output_text.delta","output_index":0,"item_id":"msg_18f00a5df07416a00000baa1","delta":%q}`, delta)
+		if out := call(hooks[1], in); string(out) != "null" {
+			t.Fatalf("无标记空白增量未过滤：%s", out)
+		}
+	}
+	if out := call(hooks[1], `{"type":"response.output_item.done","output_index":0,"item":{"type":"message","id":"msg_18f00a5df07416a00000baa1","role":"assistant","content":[{"type":"output_text","text":" \u200b"}]}}`); string(out) != "null" {
+		t.Fatalf("无标记零宽占位未过滤：%s", out)
+	}
+	if out := call(hooks[1], `{"type":"response.output_text.delta","output_index":1,"item_id":"msg_real_engine","delta":"  \n"}`); string(out) != "null" {
+		t.Fatalf("正常正文前的空白应暂存：%s", out)
+	}
+	prefixed := call(hooks[1], `{"type":"response.output_text.delta","output_index":1,"item_id":"msg_real_engine","delta":"正文"}`)
+	var text struct {
+		Index int    `json:"output_index"`
+		Delta string `json:"delta"`
+	}
+	if err := json.Unmarshal(prefixed, &text); err != nil || text.Index != 0 || text.Delta != "  \n正文" {
+		t.Fatalf("正常正文前缀或输出位置被破坏：%s, %v", prefixed, err)
+	}
+	filtered = call(hooks[2], `{"id":"resp_regular","output":[{"type":"message","id":"msg_unmarked_engine","role":"assistant","content":[{"type":"output_text","text":" \u200b"}]},{"type":"message","id":"msg_real_engine","role":"assistant","content":[{"type":"output_text","text":"  \n正文"}]}]}`)
+	if err := json.Unmarshal(filtered, &result); err != nil || len(result.Output) != 1 || result.Output[0].ID != "msg_real_engine" {
+		t.Fatalf("非流式普通 ID 零宽占位未过滤：%s, %v", filtered, err)
+	}
 }
